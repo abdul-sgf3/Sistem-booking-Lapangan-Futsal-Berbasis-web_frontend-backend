@@ -1,9 +1,12 @@
 FROM php:8.2-apache
 
-# Ekstensi database + modul Apache (rewrite untuk .htaccess, headers)
+# Ekstensi database/email + modul Apache (rewrite untuk .htaccess, headers)
 # Satu MPM saja (prefork, wajib untuk mod_php) -> mencegah error "More than one MPM loaded" di Railway
-RUN docker-php-ext-install mysqli pdo pdo_mysql \
- && a2dismod -f mpm_event mpm_worker || true \
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libcurl4-openssl-dev \
+ && docker-php-ext-install curl mysqli pdo pdo_mysql \
+ && rm -rf /var/lib/apt/lists/* \
+ && (a2dismod -f mpm_event mpm_worker || true) \
  && a2enmod mpm_prefork rewrite headers
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini

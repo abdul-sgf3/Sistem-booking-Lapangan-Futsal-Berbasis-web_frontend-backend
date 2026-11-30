@@ -60,6 +60,15 @@ $email_sent = sendOtpEmail(
 
 // Jika gagal dikirim, hapus OTP
 if (!$email_sent) {
+    if (!IS_HOSTED && OTP_DEBUG) {
+        error_log('[OTP] Email reset gagal dikirim; OTP debug lokal dikembalikan untuk pengujian.');
+        sendErrorData(
+            'Email OTP gagal dikirim. Mode uji lokal aktif; gunakan kode OTP yang ditampilkan.',
+            otpDebugData($otp),
+            502
+        );
+    }
+
     clearOtpFromUser($conn, (int)$user['id']);
 
     sendError('Email OTP gagal dikirim. Silakan coba kembali.', 502);

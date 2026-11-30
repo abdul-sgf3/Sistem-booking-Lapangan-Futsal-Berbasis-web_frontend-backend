@@ -38,6 +38,7 @@ echo json_encode([
         'tables_missing'    => $missing,
         'uploads_writable'  => $writable,
         'brevo_configured'  => BREVO_API_KEY !== '',
+        'curl_enabled'      => function_exists('curl_init'),
         'otp_debug'         => OTP_DEBUG,
         'origin_diterima'   => $_SERVER['HTTP_ORIGIN'] ?? null,
         'origin_diizinkan'  => $origin_allowed,

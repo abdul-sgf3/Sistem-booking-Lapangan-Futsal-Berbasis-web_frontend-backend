@@ -82,6 +82,7 @@ body { font-family:'Plus Jakarta Sans',sans-serif; background:#fff; color:#11182
 .pg-otp .vsq-illustration { margin-bottom:55px; }
 .pg-otp .vsq-illustration img { width:315px; }
 .pg-otp .vsq-text { margin-bottom:23px; }
+.vsq-debug-message { max-width:515px; margin:-8px auto 16px; padding:10px 14px; border:1px solid #d6deed; border-radius:10px; background:#f4f7fc; color:var(--vsq-navy); font-size:14px; font-weight:600; line-height:20px; }
 .pg-otp .vsq-resend { margin-bottom:26px; }
 
 .pg-pw .vsq-logo { margin-bottom:44px; }
@@ -122,7 +123,8 @@ body { font-family:'Plus Jakarta Sans',sans-serif; background:#fff; color:#11182
                 <div class="vsq-logo-text"><h1>Vincent’SQ</h1><p>SPORTS ARENA</p></div>
             </div>
             <div class="vsq-illustration"><img src="assets/images/ilustrasi-kurir.png" alt="Ilustrasi" onerror="this.src='https://illustrations.popsy.co/blue/opened-envelope.svg'"></div>
-            <p class="vsq-text">Kami telah mengirimkan kode verifikasi ke<br><span id="email-target"></span></p>
+            <p class="vsq-text" id="otp-email-message">Kami telah mengirimkan kode verifikasi ke<br><span id="email-target"></span></p>
+            <p class="vsq-debug-message" id="otp-debug-message" role="status" hidden></p>
 
             <form id="formOTP" novalidate>
                 <div class="vsq-otp" id="otp">
@@ -135,7 +137,7 @@ body { font-family:'Plus Jakarta Sans',sans-serif; background:#fff; color:#11182
                 </div>
                 <div class="vsq-otp-error" id="err-otp"></div>
                 <div class="vsq-timer" id="timer-wrap"></div>
-                <div class="vsq-resend">Salah mengirim email? <a href="lupa_password.html" onclick="localStorage.removeItem('reset_email')">Klik disini!</a></div>
+                <div class="vsq-resend">Salah mengirim email? <a href="lupa_password.html" onclick="localStorage.removeItem('reset_email'); sessionStorage.removeItem('reset_otp_debug'); sessionStorage.removeItem('reset_otp_debug_email'); sessionStorage.removeItem('reset_cooldown')">Klik disini!</a></div>
                 <div class="vsq-narrow"><button type="submit" class="vsq-btn" id="btnVerifikasi">Melanjutkan</button></div>
             </form>
         </div>
@@ -191,6 +193,29 @@ function nextSrc(img){var l=(img.dataset.srcs||"").split(",").filter(Boolean);va
     if (!email) window.location.href = 'lupa_password.html';
     document.getElementById('email-target').textContent = email || '';
 
+    const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const emailMessage = document.getElementById('otp-email-message');
+    const debugMessage = document.getElementById('otp-debug-message');
+    function applyDebugOtp(code) {
+        const valid = isLocalHost && /^\d{6}$/.test(code);
+        emailMessage.hidden = valid;
+        debugMessage.hidden = !valid;
+        debugMessage.textContent = valid
+            ? 'Mode uji lokal: email tidak terkirim. Gunakan kode OTP ' + code + '.'
+            : '';
+        if (valid) {
+            sessionStorage.setItem('reset_otp_debug', code);
+            sessionStorage.setItem('reset_otp_debug_email', email || '');
+        } else {
+            sessionStorage.removeItem('reset_otp_debug');
+            sessionStorage.removeItem('reset_otp_debug_email');
+        }
+        return valid;
+    }
+    const savedDebugOtp = sessionStorage.getItem('reset_otp_debug') || '';
+    const savedDebugEmail = sessionStorage.getItem('reset_otp_debug_email') || '';
+    if (savedDebugEmail !== email || !applyDebugOtp(savedDebugOtp)) applyDebugOtp('');
+
     const otpInputs = [...document.querySelectorAll('.vsq-otp-input')];
     const form = document.getElementById('formOTP');
     const btn = document.getElementById('btnVerifikasi');
@@ -242,7 +267,17 @@ function nextSrc(img){var l=(img.dataset.srcs||"").split(",").filter(Boolean);va
         timerWrap.textContent = 'Mengirim ulang...';
         const r = await apiPost('/auth/lupa_password.php', { email });
         if (r.ok) {
+            applyDebugOtp(String(r.data && r.data.otp_debug || ''));
             otpInputs.forEach(i => { i.value = ''; }); otpInputs[0].focus(); resetErr(); startTimer(60); return;
+        }
+        const debugOtp = String(r.data && r.data.otp_debug || '');
+        if (isLocalHost && r.status === 502 && /^\d{6}$/.test(debugOtp)) {
+            applyDebugOtp(debugOtp);
+            otpInputs.forEach(i => { i.value = ''; });
+            otpInputs[0].focus();
+            resetErr();
+            startTimer(30);
+            return;
         }
         const m = r.message.match(/(\d+)\s*detik/);
         startTimer(m ? parseInt(m[1], 10) : 0);
@@ -262,7 +297,13 @@ function nextSrc(img){var l=(img.dataset.srcs||"").split(",").filter(Boolean);va
         btn.disabled = true; btn.textContent = 'Memverifikasi...';
         const r = await apiPost('/auth/verify_reset_otp.php', { email, otp });
 
-        if (r.ok) { sessionStorage.removeItem('reset_cooldown'); window.location.href = 'password_baru.html'; return; }
+        if (r.ok) {
+            sessionStorage.removeItem('reset_cooldown');
+            sessionStorage.removeItem('reset_otp_debug');
+            sessionStorage.removeItem('reset_otp_debug_email');
+            window.location.href = 'password_baru.html';
+            return;
+        }
 
         if (netMsg(r)) showErr(netMsg(r));
         else if (r.status === 429) showErr(r.message || 'Terlalu banyak percobaan. Minta kode baru.');

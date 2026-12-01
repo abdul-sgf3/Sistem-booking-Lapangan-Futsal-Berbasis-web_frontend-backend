@@ -15,6 +15,9 @@ if (!function_exists('requireLogin')) {
 
 if (!function_exists('requireAdmin')) {
     function requireAdmin() {
+        if (function_exists('requireAdminLogin')) {
+            return requireAdminLogin();
+        }
         if (!isset($_SESSION['admin_id'])) {
             sendError('Akses ditolak. Anda bukan admin.', 403);
         }

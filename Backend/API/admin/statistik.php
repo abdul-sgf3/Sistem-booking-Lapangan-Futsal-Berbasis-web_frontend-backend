@@ -2,9 +2,7 @@
 require_once '../config.php';
 requireMethod('GET');
 
-if (!isset($_SESSION['admin_id'])) {
-    sendError('Akses ditolak', 403);
-}
+requireAdminLogin();
 
 // 1. Total Pendapatan
 $q_pendapatan = mysqli_query($conn, "SELECT SUM(total_harga) as total FROM booking WHERE status IN ('confirmed', 'completed')");

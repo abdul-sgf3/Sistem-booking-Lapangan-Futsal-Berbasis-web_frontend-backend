@@ -36,6 +36,17 @@ function runSqlFile($conn, $file) {
 $fresh = (mysqli_num_rows(mysqli_query($conn, "SHOW TABLES LIKE 'users'")) === 0);
 runSqlFile($conn, "$dir/schema.sql");
 echo "[init_db] skema dipastikan ada.\n";
+$bookingColumns = [
+    'alasan_pembatalan' => "ALTER TABLE booking ADD COLUMN alasan_pembatalan VARCHAR(40) DEFAULT NULL AFTER canceled_at",
+    'catatan_pembatalan' => "ALTER TABLE booking ADD COLUMN catatan_pembatalan TEXT DEFAULT NULL AFTER alasan_pembatalan",
+];
+foreach ($bookingColumns as $column => $alterSql) {
+    $result = mysqli_query($conn, "SHOW COLUMNS FROM booking LIKE '$column'");
+    if (mysqli_num_rows($result) === 0) {
+        mysqli_query($conn, $alterSql);
+        echo "[init_db] kolom booking.$column ditambahkan.\n";
+    }
+}
 if ($fresh) { runSqlFile($conn, "$dir/seed.sql"); echo "[init_db] data awal (lapangan, makanan, pengaturan) dimasukkan.\n"; }
 
 $email = strtolower(trim((string)env('ADMIN_EMAIL', '')));

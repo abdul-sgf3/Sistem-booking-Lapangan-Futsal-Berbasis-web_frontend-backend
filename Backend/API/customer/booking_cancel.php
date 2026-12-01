@@ -39,7 +39,7 @@ if ($booking['status'] === 'confirmed') {
 
 mysqli_begin_transaction($conn);
 try {
-    $stmt = mysqli_prepare($conn, "UPDATE booking SET status = 'canceled', canceled_at = NOW() WHERE id = ?");
+    $stmt = mysqli_prepare($conn, "UPDATE booking SET status = 'canceled', canceled_at = NOW(), alasan_pembatalan = NULL, catatan_pembatalan = NULL WHERE id = ?");
     mysqli_stmt_bind_param($stmt, "i", $booking_id);
     mysqli_stmt_execute($stmt);
 

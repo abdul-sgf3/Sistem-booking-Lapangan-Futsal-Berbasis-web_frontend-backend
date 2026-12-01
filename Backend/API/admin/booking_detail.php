@@ -2,7 +2,7 @@
 require_once '../config.php';
 requireMethod('GET');
 
-if (!isset($_SESSION['admin_id'])) sendError('Akses ditolak', 403);
+requireAdminLogin();
 
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) sendError('ID booking tidak valid', 400);

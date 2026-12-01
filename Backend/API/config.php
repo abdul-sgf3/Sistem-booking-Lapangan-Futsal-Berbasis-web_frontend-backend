@@ -6,6 +6,7 @@
 //
 // Environment variable yang dikenali (semua opsional di lokal):
 //   APP_ENV          production | local   (default: auto-detect)
+//   ADMIN_LOCAL_ACCESS  1 = izinkan dashboard admin tanpa login dari localhost saja (default: aktif lokal)
 //   APP_DEBUG        1 = tampilkan detail error di JSON (jangan di production)
 //   APP_URL          URL publik backend, mis. https://xxx.up.railway.app
 //   APP_TIMEZONE     default Asia/Jakarta
@@ -236,10 +237,30 @@ function requireUserLogin() {
 }
 
 function requireAdminLogin() {
-    if (!isset($_SESSION['admin_id'])) {
-        sendError('Akses ditolak. Anda bukan admin.', 403);
+    if (isset($_SESSION['admin_id'])) return (int)$_SESSION['admin_id'];
+    if (isLocalAdminAccessAllowed()) return 0;
+    sendError('Akses ditolak. Anda bukan admin.', 403);
+}
+
+function isLocalAdminAccessAllowed() {
+    if (IS_HOSTED || !envBool('ADMIN_LOCAL_ACCESS', !IS_HOSTED)) return false;
+
+    $remoteAddress = $_SERVER['REMOTE_ADDR'] ?? '';
+    if (!in_array($remoteAddress, ['127.0.0.1', '::1'], true)) return false;
+
+    $requestHost = strtolower((string)parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
+    if (!in_array($requestHost, ['localhost', '127.0.0.1', '::1', '[::1]'], true)) return false;
+
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if ($origin !== '') {
+        $originHost = strtolower((string)parse_url($origin, PHP_URL_HOST));
+        if ($originHost !== $requestHost) return false;
     }
-    return (int)$_SESSION['admin_id'];
+
+    $fetchSite = strtolower($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
+    if ($fetchSite !== '' && !in_array($fetchSite, ['same-origin', 'same-site', 'none'], true)) return false;
+
+    return true;
 }
 
 /** Baca body request: JSON, atau fallback ke form-data ($_POST) */

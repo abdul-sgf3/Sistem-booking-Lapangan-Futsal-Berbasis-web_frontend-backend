@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b30">
+  <title>Detail Booking | Vincent'SQ Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin-operations.css">
+</head>
+<body class="admin-app" data-admin-page="booking-detail">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="admin_papan_jadwal.html" aria-label="Vincent'SQ Arena"><img src="assets/images/logo.png" alt="Vincent'SQ Sports Arena"></a>
+      <span class="admin-role">ADMIN PANEL</span>
+      <p class="admin-nav-label">Menu Utama</p>
+      <nav class="admin-nav" aria-label="Menu admin">
+        <a href="admin_kelola_lapangan.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8 12 4l9 4v11H3z"/><path d="M3 10h18M8 10v9m8-9v9"/></svg><span>Kelola Lapangan</span></a>
+        <a href="admin_papan_jadwal.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18m-13 4h3m-3 4h3m3-4h3m-3 4h3"/></svg><span>Papan Jadwal</span></a>
+        <a class="active" aria-current="page" href="admin_kelola_booking.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v17H5zM8 2v4m8-4v4M8 10h8m-8 4h8m-8 4h5"/></svg><span>Kelola Booking</span><span class="admin-nav-badge" data-admin-pending-count hidden></span></a>
+        <a href="admin_kasir.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9h10m-10 4h4m-4 4h2M7 2v3m10-3v3"/></svg><span>Kasir</span></a>
+        <a href="admin_laporan.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span>Laporan</span></a>
+      </nav>
+      <div class="admin-side-bottom">
+        <a class="admin-website-link" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6m-11 5L20 4M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg><span>Lihat Website</span></a>
+        <div class="admin-user"><span class="admin-avatar" data-admin-initial>A</span><span class="admin-user-copy"><strong data-admin-name>Admin</strong><small>Admin</small></span><button class="admin-logout" type="button" data-admin-logout aria-label="Keluar" title="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <nav class="admin-top-breadcrumb" aria-label="Breadcrumb"><a href="admin_papan_jadwal.html">Admin</a><span aria-hidden="true">›</span><a href="admin_kelola_booking.html">Kelola Booking</a><span aria-hidden="true">›</span><strong data-detail-breadcrumb>Booking</strong></nav>
+          <div class="admin-top-date" data-header-date></div>
+        </div>
+        <div class="admin-top-meta">
+          <a class="admin-notifications" href="admin_kelola_booking.html" aria-label="Lihat booking yang perlu ditinjau" title="Booking yang perlu ditinjau">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span class="admin-notification-count" data-admin-pending-count hidden></span>
+          </a>
+          <div class="admin-live" role="status">Detail booking</div>
+          <div class="admin-top-profile"><span class="admin-avatar" data-admin-initial>A</span><span><strong data-admin-name>Admin</strong><small>Admin</small></span><svg class="admin-top-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div>
+        </div>
+      </header>
+      <div class="admin-content" id="bookingDetailRoot"><div class="admin-loading">Memuat detail booking…</div></div>
+    </main>
+  </div>
+  <script src="js/pages/admin-operations.js"></script>
+</body>
+</html>

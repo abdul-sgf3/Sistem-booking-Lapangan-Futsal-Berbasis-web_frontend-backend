@@ -1,14 +1,15 @@
 /* admin_realtime.js — logika bersama halaman admin (auth, API, polling realtime) */
 (function () {
-  const API_BASE = /localhost|127\.0\.0\.1/.test(location.hostname)
-    ? 'http://localhost/vincent-arena/Backend/API'
+  const isLocalAdminHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const API_BASE = isLocalAdminHost
+    ? `${location.protocol}//${location.hostname}/vincent-arena/Backend/API`
     : 'https://sistem-booking-lapangan-futsal-berbasis-webfron-production.up.railway.app/API';
 
   // >>> SESUAIKAN dengan nama file endpoint admin di backend Anda <<<
   const EP = {
     bookings: '/admin/booking_list.php',        // GET daftar booking (alternatif: /admin/bookings.php)
     bookingDetail: '/admin/booking_detail.php', // GET ?id=
-    bookingStatus: '/admin/booking_status.php', // POST {booking_id, status}
+    bookingStatus: '/admin/booking_status.php', // POST {booking_id, status, alasan_pembatalan?, catatan_pembatalan?}
     lapangan: '/admin/lapangan_list.php',       // GET daftar lapangan
     lapanganCreate: '/admin/lapangan_create.php',
     lapanganUpdate: '/admin/lapangan_update.php',
@@ -27,7 +28,7 @@
 
   /* ---- identitas & guard ---- */
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const admin = rd('vsq_admin'), cust = rd('vsq_user'), user = admin || cust;   // sesuaikan key jika login admin Anda menyimpan di key lain
+  const admin = rd('vsq_admin'), cust = rd('vsq_user'), user = admin || (isLocalAdminHost ? null : cust);
   // Akses admin ditentukan oleh sesi PHP (requireAdminLogin) — lihat penanganan 401/403 di api()
 
   /* ---- API (otomatis multipart jika body = FormData) ---- */
@@ -98,8 +99,20 @@
 
   /* ---- isi data user & tanggal di sidebar/header ---- */
   document.addEventListener('DOMContentLoaded', () => {
-    const lo = document.getElementById('lo'); if (lo) lo.onclick = logout;
-    if (!user) return;
+    const lo = document.getElementById('lo');
+    if (lo) {
+      if (isLocalAdminHost) lo.hidden = true;
+      else lo.onclick = logout;
+    }
+    if (!user) {
+      if (isLocalAdminHost) {
+        document.querySelectorAll('.ucard b').forEach(e => e.textContent = 'Admin Lokal');
+        document.querySelectorAll('.ucard .av,.dd .av').forEach(e => e.textContent = 'A');
+        const p = document.querySelector('header p');
+        if (p) p.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      return;
+    }
     const nama = user.nama || user.name || user.username || 'Admin';
     document.querySelectorAll('.ucard b').forEach(e => e.textContent = nama.split(' ')[0]);
     document.querySelectorAll('.ucard .av,.dd .av').forEach(e => e.textContent = nama.charAt(0).toUpperCase());

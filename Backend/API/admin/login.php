@@ -2,7 +2,8 @@
 // ============================================================
 // admin/login.php - Login Admin
 // POST /API/admin/login.php   Body: { email, password }
-// Wajib verifikasi CAPTCHA dulu (GET/POST /API/admin/captcha.php)
+// GET CAPTCHA, lalu POST /API/admin/captcha.php untuk verifikasi terpisah (legacy),
+// atau kirim jawabannya sebagai "captcha" bersama email/password.
 // ============================================================
 
 require_once '../config.php';
@@ -12,15 +13,25 @@ requireMethod('POST');
 $input    = getJsonInput();
 $email    = strtolower(trim($input['email'] ?? ''));
 $password = $input['password'] ?? '';
+$captcha  = filter_var($input['captcha'] ?? null, FILTER_VALIDATE_INT);
 
 if ($email === '' || $password === '') sendError('Email dan password wajib diisi', 400);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) sendError('Format email tidak valid', 400);
 
-// CAPTCHA wajib sudah diverifikasi (sekali pakai)
-if (empty($_SESSION['admin_captcha_verified'])) {
+// Terima jawaban CAPTCHA dalam request login agar verifikasi dan autentikasi
+// memakai session yang sama. Tetap dukung verifikasi terpisah untuk klien lama.
+if (isset($_SESSION['admin_captcha_hasil'])) {
+    $expired = time() - (int)($_SESSION['admin_captcha_time'] ?? 0) > 300;
+    $correct = $captcha !== false && $captcha === (int)$_SESSION['admin_captcha_hasil'];
+    unset($_SESSION['admin_captcha_hasil'], $_SESSION['admin_captcha_time']);
+    if ($expired) sendError('CAPTCHA kadaluarsa. Silakan verifikasi ulang.', 400);
+    if (!$correct) sendError('Jawaban CAPTCHA salah. Silakan coba lagi.', 400);
+    unset($_SESSION['admin_captcha_verified']);
+} elseif (!empty($_SESSION['admin_captcha_verified'])) {
+    unset($_SESSION['admin_captcha_verified']);
+} else {
     sendError('Silakan verifikasi CAPTCHA terlebih dahulu', 400);
 }
-unset($_SESSION['admin_captcha_verified']);
 
 $stmt = mysqli_prepare($conn,
     "SELECT id, email, password, nama, role, is_active FROM users WHERE email = ? AND role = 'admin' LIMIT 1");

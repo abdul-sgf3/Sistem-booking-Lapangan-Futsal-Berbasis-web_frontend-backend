@@ -390,12 +390,12 @@ Method: POST | Endpoint: /api/admin/login | Akses: Public.
 
 | Field | Tipe | Wajib | Keterangan |
 | --- | --- | --- | --- |
-| username | String | Ya | Username admin |
+| email | String | Ya | Email akun admin |
 | password | String | Ya | Password admin |
-| captcha | Integer | Ya | Hasil CAPTCHA |
+| captcha | Integer | Ya | Jawaban CAPTCHA dari endpoint admin |
 
 {
-  "username": "admin",
+  "email": "admin@example.com",
   "password": "********",
   "captcha": 20
 }
@@ -450,9 +450,14 @@ Method: PATCH | Endpoint: /api/admin/bookings/{id}/status | Akses: Admin.
 | Field | Tipe | Wajib | Nilai |
 | --- | --- | --- | --- |
 | status | String | Ya | confirmed / canceled / completed |
+| alasan_pembatalan | String | Saat canceled | proof_invalid / slot_unavailable / customer_request / other |
+| catatan_pembatalan | String | Jika alasan other | Maksimal 500 karakter; wajib untuk alasan other |
 
 {
-  "status": "confirmed"
+  "booking_id": 4,
+  "status": "canceled",
+  "alasan_pembatalan": "proof_invalid",
+  "catatan_pembatalan": "Bukti transfer tidak sesuai dengan total booking."
 }
 
 {
@@ -465,6 +470,8 @@ Method: PATCH | Endpoint: /api/admin/bookings/{id}/status | Akses: Admin.
 }
 
 Efek khusus dari implementasi aktual: ketika status menjadi confirmed, jadwal terkait dibuat atau diperbarui menjadi booked. Ketika status menjadi canceled, jadwal dengan booking_id tersebut dihapus.
+
+Endpoint PHP aktual: POST `/API/admin/booking_status.php`. Konfirmasi memeriksa bentrok booking dan blok jadwal sebelum mengunci slot. Alasan penolakan/pembatalan disimpan pada kolom `alasan_pembatalan` dan `catatan_pembatalan`. Deploy Docker menambahkan kolom yang belum ada melalui `scripts/init_db.php`; database lama di luar Docker perlu menjalankan `database/migrations/2026_12_01_booking_cancellation_reason.sql` satu kali.
 
 ## 7.5 Daftar Lapangan Admin
 
@@ -623,6 +630,8 @@ Method: GET | Endpoint: /api/admin/captcha | Sumber: admin/refresh_captcha.php.
 | catatan | TEXT | Catatan user |
 | bukti_pembayaran | VARCHAR(255) | Nama file bukti |
 | status | ENUM | pending / confirmed / completed / canceled |
+| alasan_pembatalan | VARCHAR(40) | Kategori alasan pembatalan oleh admin |
+| catatan_pembatalan | TEXT | Catatan tambahan alasan pembatalan |
 | created_at | DATETIME | Waktu booking |
 
 ## 9.4 Jadwal

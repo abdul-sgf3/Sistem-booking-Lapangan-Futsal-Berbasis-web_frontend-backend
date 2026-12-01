@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS `booking` (
   `uploaded_at` datetime DEFAULT NULL,
   `status` enum('pending','confirmed','completed','canceled') DEFAULT 'pending',
   `canceled_at` datetime DEFAULT NULL,
+  `alasan_pembatalan` varchar(40) DEFAULT NULL,
+  `catatan_pembatalan` text DEFAULT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `kode_booking` (`kode_booking`),

@@ -3,7 +3,7 @@
 // scripts/init_db.php — dijalankan entrypoint.sh saat container start (CLI saja)
 // 1) menunggu MySQL siap  2) membuat tabel jika belum ada
 // 3) mengisi data awal HANYA jika database masih kosong
-// 4) membuat akun admin dari ADMIN_EMAIL + ADMIN_PASSWORD (jika diisi & belum ada admin)
+// 4) membuat atau mempromosikan akun admin dari ADMIN_EMAIL + ADMIN_PASSWORD
 // ============================================================
 if (php_sapi_name() !== 'cli') { http_response_code(403); exit('Forbidden'); }
 
@@ -52,15 +52,23 @@ if ($fresh) { runSqlFile($conn, "$dir/seed.sql"); echo "[init_db] data awal (lap
 $email = strtolower(trim((string)env('ADMIN_EMAIL', '')));
 $pass  = (string)env('ADMIN_PASSWORD', '');
 if ($email && $pass) {
-    $q = mysqli_prepare($conn, "SELECT id FROM users WHERE email = ?");
+    $q = mysqli_prepare($conn, "SELECT id, role FROM users WHERE email = ? LIMIT 1");
     mysqli_stmt_bind_param($q, "s", $email); mysqli_stmt_execute($q);
-    if (!mysqli_fetch_assoc(mysqli_stmt_get_result($q))) {
+    $existing = mysqli_fetch_assoc(mysqli_stmt_get_result($q));
+    if (!$existing) {
         $hash = password_hash($pass, PASSWORD_DEFAULT);
         $nama = 'Administrator'; $uname = 'admin';
         $ins = mysqli_prepare($conn, "INSERT INTO users (nama, username, email, password, role, is_verified, is_active, verified_at) VALUES (?, ?, ?, ?, 'admin', 1, 1, NOW())");
         mysqli_stmt_bind_param($ins, "ssss", $nama, $uname, $email, $hash); mysqli_stmt_execute($ins);
         echo "[init_db] akun admin dibuat: $email\n";
-    } else { echo "[init_db] akun $email sudah ada (tidak diubah).\n"; }
+    } elseif ($existing['role'] !== 'admin') {
+        $hash = password_hash($pass, PASSWORD_DEFAULT);
+        $update = mysqli_prepare($conn, "UPDATE users SET password = ?, role = 'admin', is_verified = 1, is_active = 1, verified_at = COALESCE(verified_at, NOW()) WHERE id = ?");
+        mysqli_stmt_bind_param($update, "si", $hash, $existing['id']); mysqli_stmt_execute($update);
+        echo "[init_db] akun $email dipromosikan menjadi admin.\n";
+    } else {
+        echo "[init_db] akun admin $email sudah ada (tidak diubah).\n";
+    }
 } elseif ($fresh) {
     echo "[init_db] CATATAN: isi ADMIN_EMAIL & ADMIN_PASSWORD di Variables agar akun admin dibuat otomatis.\n";
 }

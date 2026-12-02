@@ -111,6 +111,93 @@
     });
   }
 
+  function initNotifications() {
+    const trigger = $('.admin-notifications');
+    if (!trigger || !trigger.parentElement) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'admin-notification-wrap';
+    trigger.parentElement.insertBefore(wrapper, trigger);
+    wrapper.appendChild(trigger);
+
+    const panel = document.createElement('section');
+    panel.className = 'admin-notification-panel';
+    panel.id = 'adminNotificationPanel';
+    panel.hidden = true;
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-label', 'Notifikasi booking');
+    panel.innerHTML = `
+      <header class="admin-notification-heading">
+        <strong>Notifikasi booking</strong>
+        <button type="button" class="admin-notification-close" aria-label="Tutup notifikasi">×</button>
+      </header>
+      <div class="admin-notification-list" aria-live="polite">
+        <p class="admin-notification-state">Memuat notifikasi…</p>
+      </div>
+      <footer class="admin-notification-footer">
+        <a href="admin_kelola_booking.html">Buka daftar booking</a>
+      </footer>`;
+    wrapper.appendChild(panel);
+    trigger.setAttribute('aria-controls', panel.id);
+    trigger.setAttribute('aria-haspopup', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    const list = $('.admin-notification-list', panel);
+    const closeButton = $('.admin-notification-close', panel);
+
+    function close() {
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function render(bookings) {
+      const pending = bookings
+        .filter(booking => booking.status === 'pending')
+        .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+
+      if (!pending.length) {
+        list.innerHTML = '<p class="admin-notification-state">Tidak ada booking yang perlu ditinjau.</p>';
+        return;
+      }
+
+      list.innerHTML = pending.map(booking => `
+        <a class="admin-notification-item" href="admin_detail_booking.html?id=${encodeURIComponent(booking.id)}">
+          <strong>${esc(booking.user_nama || 'Booking baru')}</strong>
+          <span>${esc(booking.kode_booking || `#${booking.id}`)} · ${esc(booking.nama_lapangan || 'Lapangan')}</span>
+          <small>${esc(formatDate(bookingDate(booking)))} · ${esc(timeRange(booking))}</small>
+        </a>`).join('');
+    }
+
+    async function refresh() {
+      list.innerHTML = '<p class="admin-notification-state">Memuat notifikasi…</p>';
+      try {
+        const bookings = await fetchBookings();
+        setPendingIndicators(bookings);
+        render(bookings);
+      } catch (error) {
+        list.innerHTML = `<p class="admin-notification-state admin-error">${esc(error.message)}</p>`;
+      }
+    }
+
+    trigger.addEventListener('click', event => {
+      event.preventDefault();
+      const shouldOpen = panel.hidden;
+      panel.hidden = !shouldOpen;
+      trigger.setAttribute('aria-expanded', String(shouldOpen));
+      if (shouldOpen) refresh();
+    });
+    closeButton.addEventListener('click', close);
+    document.addEventListener('click', event => {
+      if (!wrapper.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        close();
+        trigger.focus();
+      }
+    });
+  }
+
   async function logout() {
     try {
       await api('/auth/logout.php', {
@@ -134,6 +221,7 @@
 
   function init() {
     setAdminIdentity();
+    initNotifications();
     const logoutButton = $('[data-admin-logout]');
     if (logoutButton) {
       if (isLocalAdminHost) logoutButton.hidden = true;

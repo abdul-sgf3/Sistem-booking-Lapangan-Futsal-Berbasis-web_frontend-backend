@@ -405,23 +405,39 @@
     const paymentSelect = $('#bookingPayment');
     const dateSelect = $('#bookingDate');
     const dateEnabled = $('#bookingDateEnabled');
+    const environmentNotice = $('#bookingEnvironmentNotice');
+    if (environmentNotice) environmentNotice.hidden = !isLocalAdminHost;
     let all = [];
     let page = 1;
     let statusFilter = '';
+    let loading = false;
+    let loadedOnce = false;
     const perPage = 10;
 
     async function load() {
-      table.innerHTML = '<tr><td class="admin-loading" colspan="7">Memuat booking…</td></tr>';
+      if (loading) return;
+      loading = true;
+      if (!loadedOnce) table.innerHTML = '<tr><td class="admin-loading" colspan="7">Memuat booking…</td></tr>';
       try {
-        all = await fetchBookings();
+        const latest = await fetchBookings();
+        const knownIds = new Set(all.map(item => String(item.id)));
+        const newBookings = loadedOnce ? latest.filter(item => !knownIds.has(String(item.id))) : [];
+        all = latest;
+        if (newBookings.length) {
+          page = 1;
+          toast(`${newBookings.length} booking baru masuk.`);
+        }
         setPendingIndicators(all);
         render();
         $('#bookingLive').textContent = `Diperbarui ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
         $('#bookingLive').classList.remove('offline');
+        loadedOnce = true;
       } catch (error) {
-        table.innerHTML = `<tr><td class="admin-error" colspan="7">${esc(error.message)}</td></tr>`;
+        if (!loadedOnce) table.innerHTML = `<tr><td class="admin-error" colspan="7">${esc(error.message)}</td></tr>`;
         $('#bookingLive').textContent = 'Koneksi terputus';
         $('#bookingLive').classList.add('offline');
+      } finally {
+        loading = false;
       }
     }
 
@@ -505,7 +521,10 @@
     });
     updateDateInput();
     load();
-    setInterval(() => { if (!document.hidden) load(); }, 30000);
+    const refreshInterval = setInterval(() => { if (!document.hidden) load(); }, 5000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+    window.addEventListener('online', load);
+    window.addEventListener('pagehide', () => clearInterval(refreshInterval), { once: true });
   }
 
   async function initDetail() {

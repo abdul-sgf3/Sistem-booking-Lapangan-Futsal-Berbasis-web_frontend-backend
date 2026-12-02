@@ -45,6 +45,12 @@
         </div>
       </header>
       <div class="admin-content">
+        <div class="admin-environment-notice" id="bookingEnvironmentNotice" role="note" hidden>
+          <strong>Anda sedang melihat admin lokal.</strong>
+          Booking yang dibuat di Vercel tersimpan di database produksi, bukan database lokal ini.
+          <a href="https://vincent-futsal-arena.vercel.app/admin_kelola_booking.html">Buka dashboard admin produksi</a>
+          (login admin diperlukan).
+        </div>
         <section class="admin-page-heading">
           <div><h1>Kelola Booking</h1><p>Pantau pemesanan pelanggan, verifikasi pembayaran, dan perbarui status booking.</p></div>
           <div class="admin-heading-actions">
@@ -55,7 +61,7 @@
 
         <section class="admin-card">
           <div class="admin-card-heading">
-            <div><h2>Daftar pemesanan</h2><p>Detail booking dan status pembayaran pelanggan.</p></div>
+            <div><h2>Daftar pemesanan</h2><p>Detail booking dan status pembayaran pelanggan. Diperbarui otomatis setiap 5 detik.</p></div>
             <span class="admin-count" id="bookingCount">0 booking</span>
           </div>
           <div class="admin-booking-filters">

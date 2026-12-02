@@ -103,7 +103,7 @@
           <span>Status lapangan <i>*</i></span>
           <button type="button" class="court-toggle tg on" id="tg"><span class="court-toggle-track"></span><span><strong id="tgLabel">Tersedia</strong><small id="tgHint">Pelanggan dapat melihat dan membooking lapangan ini.</small></span></button>
         </div>
-        <label class="court-field" id="pl"><span>Foto lapangan <i>*</i></span></label>
+        <label class="court-field" id="pl"><span>Foto lapangan <small>(opsional; menggunakan foto bersama bila kosong)</small></span></label>
         <div id="ph"></div>
         <input type="file" id="file" accept="image/png,image/jpeg" hidden>
         <div class="court-dialog-actions"><button class="admin-btn" id="bc" type="button">Batal</button><button class="admin-btn primary" id="bs" type="button">Simpan Lapangan</button></div>
@@ -126,6 +126,47 @@
     const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
+    const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const API_BASE = isLocalHost
+      ? `${location.protocol}//${location.hostname}/vincent-arena/Backend/API`
+      : 'https://sistem-booking-lapangan-futsal-berbasis-webfron-production.up.railway.app/API';
+    const DEFAULT_COURT_IMAGE = 'assets/uploads/lapangan/Lapangan1.jpeg';
+    const COURT_IMAGES = {
+      1: 'assets/uploads/lapangan/Lapangan1.jpeg',
+      2: 'assets/uploads/lapangan/Lapangan2.jpeg'
+    };
+    async function apiRequest(path, options) {
+      let response;
+      try {
+        response = await fetch(API_BASE + path, Object.assign({
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        }, options || {}));
+      } catch (error) {
+        throw new Error('Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.');
+      }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || payload.status !== 'success') {
+        throw new Error(payload.message || `Permintaan gagal (${response.status}).`);
+      }
+      return payload.data;
+    }
+    const mapCourt = court => {
+      const id = Number(court.id);
+      const description = String(court.deskripsi || '');
+      return {
+        id,
+        name: court.nama_lapangan || `Lapangan ${id}`,
+        price: Number(court.harga_per_jam) || 0,
+        on: court.status === 'aktif',
+        type: /\b(vip|premium)\b/i.test(description) ? 'VIP' : 'Reguler',
+        foto: court.foto || 'Foto lapangan bersama',
+        url: COURT_IMAGES[id] || court.foto_url || DEFAULT_COURT_IMAGE,
+        desc: description,
+        lokasi: court.lokasi || ''
+      };
+    };
     let toastTimer;
     const toast = (message, error) => {
       let node = $('#courtToast');
@@ -140,28 +181,25 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => node.remove(), 4200);
     };
-    const G = [
-      'linear-gradient(180deg,#5b4a3a 0%,#8a7a68 35%,#c0392b 60%,#a72a22 100%)',
-      'linear-gradient(180deg,#4a4f55 0%,#9aa0a6 40%,#c9cdd2 70%,#d9b21c 100%)',
-      'linear-gradient(180deg,#3d4047 0%,#7d848c 45%,#b9bec4 75%,#555 100%)'
-    ];
     const pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20z"/></svg>';
     const trash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>';
     const priceText = value => 'Rp ' + Number(value || 0).toLocaleString('id-ID');
     const code = id => 'LPG-' + String(id).padStart(3, '0');
-    let data = [
-      { id: 1, name: 'Lapangan Futsal 1', price: 150000, on: true, type: 'Reguler', foto: 'futsal1.jpg', url: '', desc: '', lokasi: 'Cirebon' },
-      { id: 2, name: 'Lapangan Futsal 2', price: 200000, on: true, type: 'VIP', foto: 'futsal2.jpg', url: '', desc: '', lokasi: 'Cirebon' }
-    ];
+    let data = [];
     let editId = null, type = null, on = true, photo = null, delId = null, busy = false;
-    const bg = court => (court.url ? `url("${court.url}"),` : '') + G[court.id % 3];
+    async function loadCourts() {
+      const courts = await apiRequest('/admin/lapangan_list.php');
+      if (!Array.isArray(courts)) throw new Error('Format data lapangan dari server tidak sesuai.');
+      data = courts.map(mapCourt);
+      render();
+    }
 
     function render() {
       const query = $('#q').value.trim().toLocaleLowerCase('id');
       const filtered = data.filter(court => court.name.toLocaleLowerCase('id').includes(query));
       $('#rows').innerHTML = filtered.map(court => `
         <tr>
-          <td><div class="court-name-cell"><span class="court-thumb" style="background-image:${bg(court)}" aria-hidden="true"></span><span><strong>${esc(court.name)}</strong><small>${code(court.id)}</small></span></div></td>
+          <td><div class="court-name-cell"><span class="court-thumb" aria-hidden="true"><img src="${esc(court.url)}" alt="" onerror="this.onerror=null;this.src='${DEFAULT_COURT_IMAGE}'"></span><span><strong>${esc(court.name)}</strong><small>${code(court.id)}</small></span></div></td>
           <td><span class="court-type-pill ${court.type === 'VIP' ? 'vip' : 'regular'}">${esc(court.type)}</span></td>
           <td class="court-price">${priceText(court.price)}<small>/jam</small></td>
           <td><span class="court-status-pill ${court.on ? 'available' : 'repair'}">${court.on ? 'Tersedia' : 'Perbaikan'}</span></td>
@@ -197,7 +235,7 @@
       const host = $('#ph');
       const current = editId ? data.find(court => court.id === editId) : null;
       if (photo || (current && current.url)) {
-        host.innerHTML = `<div class="court-current-photo"><span class="court-photo-thumb" style="background-image:${photo ? `url("${photo.url}")` : bg(current)}"></span><span class="court-photo-copy"><strong>${esc(photo ? photo.name : (current.foto || 'Foto lapangan'))}</strong><small>Foto saat ini</small></span><button class="admin-btn" type="button" id="gf">Ganti Foto</button></div>`;
+        host.innerHTML = `<div class="court-current-photo"><span class="court-photo-thumb"><img src="${esc(photo ? photo.url : current.url)}" alt="" onerror="this.onerror=null;this.src='${DEFAULT_COURT_IMAGE}'"></span><span class="court-photo-copy"><strong>${esc(photo ? photo.name : (current.foto || 'Foto lapangan'))}</strong><small>Foto saat ini</small></span><button class="admin-btn" type="button" id="gf">Ganti Foto</button></div>`;
         $('#gf').onclick = () => $('#file').click();
       } else {
         host.innerHTML = '<div class="court-photo-drop" id="dz" role="button" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span><strong>Klik untuk unggah atau seret foto</strong><small>JPG atau PNG, maksimal 2 MB</small></span></div>';
@@ -240,7 +278,7 @@
       $('#fn').placeholder = court ? 'Contoh: Lapangan Futsal 2' : 'Contoh: Lapangan Futsal 3';
       $('#fn').value = court ? court.name : '';
       $('#fp').value = court ? court.price.toLocaleString('id-ID') : '';
-      $('#pl').querySelector('span').innerHTML = `${court ? 'Ganti' : 'Unggah'} foto lapangan <i>*</i>`;
+      $('#pl').querySelector('span').innerHTML = `${court ? 'Ganti' : 'Unggah'} foto lapangan <small>(opsional; foto bersama digunakan bila kosong)</small>`;
       $('#bs').textContent = court ? 'Simpan Perubahan' : 'Simpan Lapangan';
       setType(court ? court.type : null);
       setOn(court ? court.on : true);
@@ -262,7 +300,7 @@
     };
     $('#q').oninput = render;
 
-    $('#bs').onclick = () => {
+    $('#bs').onclick = async () => {
       if (busy) return;
       const name = $('#fn').value.trim();
       const price = Number($('#fp').value.replace(/\D/g, ''));
@@ -274,33 +312,34 @@
         document.querySelectorAll('.opt').forEach(option => option.classList.add('err'));
         valid = false;
       }
-      if (!editId && !photo) {
-        const zone = $('#dz');
-        if (zone) zone.classList.add('err');
-        valid = false;
-      }
       if (!valid) return;
 
       busy = true;
       $('#bs').disabled = true;
-      setTimeout(() => {
-        if (editId) {
-          const index = data.findIndex(item => item.id === editId);
-          data[index] = {
-            ...data[index], name, price, on, type,
-            url: photo ? photo.url : data[index].url,
-            foto: photo ? photo.name : data[index].foto
-          };
-        } else {
-          const id = data.length ? Math.max(...data.map(item => item.id)) + 1 : 1;
-          data.push({ id, name, price, on, type, foto: photo ? photo.name : '', url: photo ? photo.url : '', desc: '', lokasi: 'Cirebon' });
-        }
+      const current = editId ? data.find(item => item.id === editId) : null;
+      const body = new FormData();
+      if (editId) body.append('id', String(editId));
+      body.append('nama_lapangan', name);
+      body.append('harga_per_jam', String(price));
+      body.append('status', on ? 'aktif' : 'nonaktif');
+      body.append('deskripsi', current ? current.desc : '');
+      body.append('lokasi', current ? current.lokasi : '');
+      if (photo) body.append('foto', photo.file);
+
+      try {
+        await apiRequest(editId ? '/admin/lapangan_update.php' : '/admin/lapangan_create.php', {
+          method: 'POST',
+          body
+        });
         closeEditor();
-        toast('Perubahan tersimpan sementara di halaman ini.');
-        render();
+        await loadCourts();
+        toast(editId ? 'Data lapangan berhasil diperbarui.' : 'Lapangan berhasil ditambahkan.');
+      } catch (error) {
+        toast(error.message, true);
+      } finally {
         busy = false;
         $('#bs').disabled = false;
-      }, 300);
+      }
     };
 
     $('#rows').onclick = event => {
@@ -316,11 +355,25 @@
     };
     $('#dc').onclick = () => $('#do').classList.remove('on');
     $('#do').onclick = event => { if (event.target.id === 'do') $('#do').classList.remove('on'); };
-    $('#dy').onclick = () => {
-      data = data.filter(item => item.id !== delId);
-      $('#do').classList.remove('on');
-      toast('Lapangan dihapus sementara dari halaman.');
-      render();
+    $('#dy').onclick = async () => {
+      if (!delId || busy) return;
+      busy = true;
+      $('#dy').disabled = true;
+      try {
+        const result = await apiRequest('/admin/lapangan_delete.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ id: delId })
+        });
+        $('#do').classList.remove('on');
+        await loadCourts();
+        toast(result.deleted ? 'Lapangan berhasil dihapus.' : result.message || 'Lapangan yang memiliki booking dinonaktifkan.');
+      } catch (error) {
+        toast(error.message, true);
+      } finally {
+        busy = false;
+        $('#dy').disabled = false;
+      }
     };
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
@@ -329,7 +382,10 @@
       }
     });
 
-    render();
+    loadCourts().catch(error => {
+      $('#rows').innerHTML = `<tr><td class="admin-error" colspan="5">${esc(error.message)}</td></tr>`;
+      toast(error.message, true);
+    });
   </script>
 </body>
 </html>

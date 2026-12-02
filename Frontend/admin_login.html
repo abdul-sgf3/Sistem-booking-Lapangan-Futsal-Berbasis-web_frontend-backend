@@ -28,7 +28,7 @@
     }
 
     .access-card {
-      width: min(100%, 380px);
+      width: min(100%, 410px);
       padding: 30px 28px 26px;
       border: 1px solid #e1e5ec;
       border-radius: 12px;
@@ -98,6 +98,26 @@
 
     .access-link:hover { background: #263b62; }
     .access-link:focus-visible { outline: 3px solid #bfdbfe; outline-offset: 3px; }
+    .access-link:disabled { opacity: .65; cursor: wait; }
+    .access-form { text-align: left; }
+    .access-field { display: block; margin: 0 0 14px; color: #344256; font-size: 12px; font-weight: 700; }
+    .access-field input {
+      display: block; width: 100%; min-height: 42px; margin-top: 6px; padding: 0 11px;
+      border: 1px solid #d8dee8; border-radius: 8px; outline: 0; color: #172033; background: #fff;
+      font: inherit; font-weight: 500;
+    }
+    .access-field input:focus { border-color: #7aa7f7; box-shadow: 0 0 0 3px #dbeafe; }
+    .access-captcha { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+    .access-captcha-question { flex: 1; color: #344256; font-size: 12px; font-weight: 700; }
+    .access-captcha input { width: 84px; min-height: 38px; padding: 0 8px; border: 1px solid #d8dee8; border-radius: 8px; }
+    .access-captcha button { min-height: 36px; padding: 0 8px; border: 0; color: #315a9a; background: transparent; font-size: 11px; font-weight: 700; }
+    .access-message { margin: 14px 0 0; color: #b91c1c; font-size: 12px; font-weight: 600; }
+    .access-message[hidden], [hidden] { display: none; }
+    .access-help { margin: 12px 0 0; font-size: 11px; }
+    .access-sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
+      white-space: nowrap; clip-path: inset(50%);
+    }
 
     @media (max-width: 420px) {
       .access-card { padding: 26px 22px 22px; }
@@ -115,8 +135,129 @@
     </div>
     <span class="access-label">Admin</span>
     <h1>Buka Dashboard Admin</h1>
-    <p>Di komputer server lokal, dashboard dapat dibuka tanpa login. Server publik tetap memerlukan sesi administrator.</p>
-    <a class="access-link" href="admin_papan_jadwal.html">Lanjutkan ke Dashboard</a>
+    <p id="accessDescription">Panel lokal menggunakan database lokal. Booking Vercel hanya tersedia pada dashboard produksi.</p>
+    <div id="localAccess" hidden>
+      <a class="access-link" href="admin_papan_jadwal.html">Buka Dashboard Lokal</a>
+      <p class="access-help">Dashboard lokal tidak menampilkan atau mengubah booking produksi.</p>
+    </div>
+    <form class="access-form" id="adminLoginForm" hidden>
+      <label class="access-field" for="adminEmail">Email admin
+        <input id="adminEmail" name="email" type="email" autocomplete="username" required>
+      </label>
+      <label class="access-field" for="adminPassword">Password
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <div class="access-captcha">
+        <span class="access-captcha-question" id="captchaQuestion">Memuat verifikasi…</span>
+        <label class="access-sr-only" for="captchaAnswer">Jawaban verifikasi</label>
+        <input id="captchaAnswer" type="number" inputmode="numeric" aria-label="Jawaban verifikasi" required>
+        <button id="refreshCaptcha" type="button">Baru</button>
+      </div>
+      <button class="access-link" id="loginButton" type="submit">Masuk ke Dashboard</button>
+    </form>
+    <p class="access-message" id="loginMessage" role="alert" aria-live="polite" hidden></p>
   </main>
+  <script>
+    (function () {
+      'use strict';
+      const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+      const apiBase = localHost
+        ? `${location.protocol}//${location.hostname}/vincent-arena/Backend/API`
+        : 'https://sistem-booking-lapangan-futsal-berbasis-webfron-production.up.railway.app/API';
+      const form = document.getElementById('adminLoginForm');
+      const message = document.getElementById('loginMessage');
+      const captchaQuestion = document.getElementById('captchaQuestion');
+      const captchaAnswer = document.getElementById('captchaAnswer');
+      const loginButton = document.getElementById('loginButton');
+      const refreshCaptcha = document.getElementById('refreshCaptcha');
+
+      if (localHost) {
+        document.getElementById('localAccess').hidden = false;
+        return;
+      }
+
+      form.hidden = false;
+      document.getElementById('accessDescription').textContent =
+        'Masuk menggunakan akun admin produksi untuk mengelola booking yang dibuat di website.';
+
+      async function request(path, options) {
+        let response;
+        try {
+          response = await fetch(apiBase + path, Object.assign({
+            credentials: 'include',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' }
+          }, options || {}));
+        } catch (error) {
+          throw new Error('Tidak dapat terhubung ke server admin. Periksa koneksi lalu coba lagi.');
+        }
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.status !== 'success') {
+          throw new Error(payload.message || `Permintaan gagal (${response.status}).`);
+        }
+        return payload.data;
+      }
+
+      async function loadCaptcha() {
+        refreshCaptcha.disabled = true;
+        captchaQuestion.textContent = 'Memuat verifikasi…';
+        try {
+          const data = await request('/admin/captcha.php');
+          captchaQuestion.textContent = `${data.angka1} + ${data.angka2} =`;
+          captchaAnswer.value = '';
+        } finally {
+          refreshCaptcha.disabled = false;
+        }
+      }
+
+      function showError(text) {
+        message.textContent = text;
+        message.hidden = false;
+      }
+
+      refreshCaptcha.addEventListener('click', async function () {
+        message.hidden = true;
+        try {
+          await loadCaptcha();
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        message.hidden = true;
+        loginButton.disabled = true;
+        loginButton.textContent = 'Memproses…';
+        try {
+          await request('/admin/login.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              email: document.getElementById('adminEmail').value.trim().toLowerCase(),
+              password: document.getElementById('adminPassword').value,
+              captcha: Number(captchaAnswer.value)
+            })
+          });
+          location.replace('admin_kelola_booking.html');
+        } catch (error) {
+          showError(error.message);
+          try {
+            await loadCaptcha();
+          } catch (captchaError) {
+            showError(`${error.message} ${captchaError.message}`);
+          }
+        } finally {
+          loginButton.disabled = false;
+          loginButton.textContent = 'Masuk ke Dashboard';
+        }
+      });
+
+      loadCaptcha().catch(function (error) {
+        showError(error.message);
+      });
+    })();
+  </script>
 </body>
 </html>

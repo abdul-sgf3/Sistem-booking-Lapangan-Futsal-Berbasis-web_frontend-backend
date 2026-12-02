@@ -6,7 +6,7 @@
     <title>Login - Vincent'SQ Arena</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --vsq-navy:#131B2E; --vsq-blue:#477FEB; --vsq-red:#FF0000; --vsq-gray:#848484; --vsq-error:#F04B4B; --vsq-bg:#F5F6FA; }
+        :root { --vsq-navy:#131B2E; --vsq-blue:#477FEB; --vsq-red:#FF0000; --vsq-gray:#848484; --vsq-error:#F04B4B; --vsq-bg:#F5F6FA; --vsq-error-clearance:16px; }
         * { margin:0; padding:0; box-sizing:border-box; }
         html, body { min-height:100%; }
         body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--vsq-bg); overflow-x:hidden; }
@@ -27,6 +27,7 @@
 
         .vsq-form-group { position:relative; margin-bottom:24px; }
         .vsq-form-group.no-gap { margin-bottom:0; }
+        .vsq-form-group.has-error { margin-bottom:calc(24px + var(--vsq-error-clearance)); }
         .vsq-form-group label { display:block; font-size:14px; font-weight:500; line-height:19px; color:#111827; margin-bottom:8px; }
         .vsq-input-wrapper { position:relative; width:100%; }
         .vsq-form-control { width:100%; height:50px; padding:0 56px 0 18px; font-size:14px; font-weight:400; font-family:'Plus Jakarta Sans',sans-serif; color:#111827; background:#fff; border:1px solid var(--vsq-gray); border-radius:8px; outline:none; transition:border-color .2s ease; }
@@ -291,13 +292,21 @@ function nextSrc(img){var l=(img.dataset.srcs||"").split(",").filter(Boolean);va
         const recaptchaWrapper = document.getElementById('recaptcha-wrapper');
         const btnSubmit = document.getElementById('btn-submit');
         const errEmail = document.getElementById('err-email');
+        const emailGroup = emailInput.closest('.vsq-form-group');
         const errPassword = document.getElementById('err-password');
         const errAuth = document.getElementById('err-auth');
         const errAuthSub = document.getElementById('err-auth-sub');
         const errCaptcha = document.getElementById('err-captcha');
 
-        function showError(el, message) { el.querySelector('.vsq-error-text').textContent = message; el.classList.add('show'); }
-        function hideError(el) { el.classList.remove('show'); }
+        function showError(el, message) {
+            el.querySelector('.vsq-error-text').textContent = message;
+            el.classList.add('show');
+            if (el === errEmail) emailGroup.classList.add('has-error');
+        }
+        function hideError(el) {
+            el.classList.remove('show');
+            if (el === errEmail) emailGroup.classList.remove('has-error');
+        }
         function showAuthError(msg, sub) {
             showError(errAuth, msg || MSG.authSalah);
             errAuthSub.textContent = sub || MSG.authSub;
@@ -391,13 +400,17 @@ function nextSrc(img){var l=(img.dataset.srcs||"").split(",").filter(Boolean);va
                 showAuthError('Server terlalu lama merespons.', 'Silakan coba login kembali.');
             } else if (r.ok) {
                 const u = r.data;
+                const postResetEmail = sessionStorage.getItem('post_reset_login_email') || '';
+                const loggedInAfterReset = u.role !== 'admin' &&
+                    postResetEmail.toLowerCase() === String(u.email || emailInput.value).trim().toLowerCase();
+                sessionStorage.removeItem('post_reset_login_email');
                 localStorage.setItem('vsq_user', JSON.stringify(u));
                 localStorage.setItem('user_id', u.user_id);
                 localStorage.setItem('nama', u.nama || 'User');
                 localStorage.setItem('user_email', u.email || '');
 
-                let redirectUrl = u.redirect || 'index.html';
-                if (u.role !== 'admin' && !u.need_profile) {
+                let redirectUrl = loggedInAfterReset ? 'index.html' : (u.redirect || 'index.html');
+                if (!loggedInAfterReset && u.role !== 'admin' && !u.need_profile) {
                     const saved = sessionStorage.getItem('vsq_redirect');
                     if (saved) {
                         try {

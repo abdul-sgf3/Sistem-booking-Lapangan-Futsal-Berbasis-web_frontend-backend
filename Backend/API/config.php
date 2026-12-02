@@ -217,7 +217,7 @@ define('ABS_UPLOAD_PROFIL',   $upload_root . 'profil/');
 // KONFIGURASI BREVO (Email OTP)
 // ============================================
 define('BREVO_API_KEY',    (string)env('BREVO_API_KEY', ''));
-define('BREVO_FROM_EMAIL', (string)env('BREVO_FROM_EMAIL', 'abdullah.sgff3@gmail.com')); // harus sender terverifikasi di Brevo
+define('BREVO_FROM_EMAIL', (string)env('BREVO_FROM_EMAIL', '')); // wajib alamat sender yang terverifikasi di Brevo
 define('BREVO_FROM_NAME',  (string)env('BREVO_FROM_NAME', 'Vincent SQ Arena'));
 
 // ============================================

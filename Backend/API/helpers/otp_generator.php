@@ -99,6 +99,10 @@ if (!function_exists('sendOtpEmail')) {
                 . (defined('OTP_DEBUG') && OTP_DEBUG ? " (OTP: $otp)" : ''));
             return false;
         }
+        if ($from_email === '') {
+            error_log('[OTP] BREVO_FROM_EMAIL belum diisi. Set alamat sender yang sudah diverifikasi di Brevo.');
+            return false;
+        }
         if (!function_exists('curl_init')) {
             error_log('[OTP] Ekstensi cURL tidak tersedia di PHP.');
             return false;

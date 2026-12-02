@@ -336,7 +336,10 @@
                     localStorage.setItem('register_email', emailInput.value.trim()); 
 
                     if (result.data && result.data.email_sent === false) {
-                        alert('Registrasi berhasil, tapi email OTP gagal dikirim oleh server.');
+                        alert('Akun sudah tersimpan, tetapi server gagal mengirim OTP. Periksa konfigurasi email server lalu coba daftar kembali.');
+                        btnSubmit.disabled = false;
+                        btnSubmit.textContent = 'Daftar Akun';
+                        return;
                     }
 
                     successBanner.classList.add('show');

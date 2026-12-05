@@ -9,39 +9,47 @@
 :root{--navy:#131B2E;--green:#3DB268;--error:#F04646}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:var(--navy);overflow-x:hidden}
-/* NAVBAR */
-#navbar{position:sticky;top:0;z-index:1000;background:#FFF}
-.vsq-header{height:106px;display:flex;align-items:center;justify-content:space-between;padding:0 44px}
-.vsq-nav-left{display:flex;align-items:center;gap:48px}
-.vsq-logo{display:flex;flex-direction:column;text-decoration:none}
-.vsq-logo-img{width:118px;height:auto;display:block}
-.vsq-logo-title{font-size:22px;font-weight:800;color:var(--navy);font-style:italic;letter-spacing:-.5px}
-.vsq-logo-sub{font-size:11px;font-weight:800;color:#F00;letter-spacing:.5px}
-.vsq-nav-menu{display:flex;align-items:center;gap:35px}
-.vsq-nav-link{font-size:15px;font-weight:500;color:#000;text-decoration:none;white-space:nowrap}
-.vsq-nav-link.active{color:#FFF;background:var(--navy);padding:0 32px;border-radius:12px;height:50px;display:flex;align-items:center}
-.vsq-nav-right{display:flex;align-items:center;gap:16px;position:relative}
-.vsq-btn-login-outline,.vsq-btn-register{width:90px;height:46px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}
-.vsq-btn-login-outline{border:1px solid var(--navy);color:var(--navy);background:#FFF}
-.vsq-btn-register{background:var(--navy);color:#FFF}
-.vsq-profile-box{display:flex;align-items:center;justify-content:space-between;min-width:152px;max-width:200px;height:50px;border:2px solid var(--navy);border-radius:12px;padding:0 8px 0 18px;cursor:pointer;overflow:hidden;background:#FFF}
-.vsq-profile-name{font-size:16px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:8px}
-.vsq-profile-avatar,.vsq-dd-avatar{background:#D9D9D9;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;overflow:hidden}
-.vsq-profile-avatar{width:34px;height:34px;font-size:13px}
-.vsq-btn-logout{background:var(--navy);color:#FFF;min-width:119px;padding:0 28px;height:50px;border-radius:12px;font-size:16px;font-weight:500;font-family:inherit;border:none;cursor:pointer}
-.vsq-notif-btn{background:none;border:none;cursor:pointer;width:40px;height:40px}
-.vsq-notif-btn img{width:30px;height:30px;object-fit:contain}
-.vsq-profile-dropdown{position:absolute;top:66px;right:0;width:280px;background:#FFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.12);display:none;flex-direction:column;z-index:1001;overflow:hidden}
+/* NAVBAR — shared measurements with index.html */
+#navbar{position:sticky;top:0;z-index:1000;min-height:94px;background:#FFF}
+.vsq-header{background:#FFF;width:100%;height:94px;min-height:94px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;padding:0 max(50px,calc((100% - 1540px) / 2 + 50px)) 0 max(44px,calc((100% - 1540px) / 2 + 44px))}
+.vsq-nav-left{display:flex;align-items:center;gap:10px}
+.vsq-logo{display:flex;align-items:center;text-decoration:none;width:168px;flex-shrink:0}
+.vsq-logo-img{width:100%;height:auto;display:block;object-fit:contain}
+.vsq-logo-fallback{display:flex;flex-direction:column;padding-left:18px}
+.vsq-logo-title{font-size:22px;font-weight:800;color:#131B2E;line-height:1.1;letter-spacing:-.5px}
+.vsq-logo-sub{font-size:13px;font-weight:800;color:#F00;line-height:1.2;letter-spacing:.5px;margin-top:2px}
+.vsq-nav-menu{display:flex;align-items:center;gap:32px}
+.vsq-nav-link{font-size:16px;font-weight:500;line-height:21px;color:#000;text-decoration:none;white-space:nowrap;padding:16px 19px;border-radius:14px}
+.vsq-nav-link:hover{color:#000}
+.vsq-nav-link.active{color:#FFF;background:#131B2E;display:flex;align-items:center;justify-content:center}
+.vsq-nav-link.active:hover{color:#FFF}
+.vsq-nav-right{display:flex;align-items:center;gap:17px;position:relative;flex-shrink:0}
+.vsq-profile-box{display:flex;align-items:center;justify-content:space-between;min-width:163px;height:52px;border:2px solid #131B2E;border-radius:12px;padding:0 8px 0 22px;text-decoration:none;cursor:pointer;transition:background .2s;flex-shrink:0;overflow:hidden}
+.vsq-profile-box:hover{background:#F8FAFC}
+.vsq-profile-name{font-size:16px;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;margin-right:8px}
+.vsq-profile-avatar,.vsq-dd-avatar{background:#D9D9D9;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;overflow:hidden}
+.vsq-profile-avatar{width:36px;height:36px;font-size:14px}
+.vsq-profile-avatar img,.vsq-dd-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.vsq-btn-logout{background:#131B2E;color:#FFF;width:128px;padding:0;height:52px;border-radius:12px;font-size:16px;font-weight:500;text-decoration:none;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit}
+.vsq-notif-btn{background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex-shrink:0;padding:0}
+.vsq-notif-btn img{width:34px;height:34px;object-fit:contain}
+.vsq-profile-dropdown{position:absolute;top:64px;right:0;width:280px;background:#FFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:0;display:none;flex-direction:column;z-index:1001;overflow:hidden;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 .vsq-profile-dropdown.show{display:flex}
-.vsq-dd-header{background:linear-gradient(135deg,#131B2E,#2C437B);padding:20px;display:flex;align-items:center;gap:15px;color:#FFF}
-.vsq-dd-avatar{width:50px;height:50px;background:#477FEB;color:#FFF;font-size:22px;border:2px solid #FFF}
+.vsq-dd-header{background:linear-gradient(135deg,#131B2E 0%,#2C437B 100%);padding:20px;display:flex;align-items:center;gap:15px;color:#FFF}
+.vsq-dd-avatar{width:50px;height:50px;background:#477FEB;color:#FFF;font-size:22px;font-weight:700;border:2px solid #FFF;box-shadow:0 4px 10px rgba(0,0,0,.2)}
 .vsq-dd-info{overflow:hidden}
-.vsq-dd-info h4{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsq-dd-info h4{font-size:16px;font-weight:700;margin:0;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vsq-badge-verified{display:inline-flex;align-items:center;gap:4px;background:rgba(22,163,74,.2);color:#4ADE80;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:6px}
-.vsq-dd-body{padding:15px 20px;display:flex;flex-direction:column;gap:12px;font-size:13px;font-weight:600;color:var(--navy)}
-.vsq-dd-footer{padding:15px 20px;display:flex;flex-direction:column;gap:10px;background:#F8FAFC;border-top:1px solid #E2E8F0}
-.vsq-btn-edit-profile{background:#477FEB;color:#FFF;padding:10px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;text-decoration:none}
-.vsq-btn-logout-dropdown{background:none;color:#EF4444;border:1px solid #FECACA;padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.vsq-dd-body{padding:15px 20px;display:flex;flex-direction:column;gap:12px}
+.vsq-dd-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#131B2E}
+.vsq-dd-item .value{font-weight:600;color:#131B2E;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.vsq-dd-divider{height:1px;background:#E2E8F0;margin:5px 20px}
+.vsq-dd-footer{padding:15px 20px;display:flex;flex-direction:column;gap:10px;background:#F8FAFC}
+.vsq-btn-edit-profile{background:#477FEB;color:#FFF;border:none;width:100%;padding:10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.vsq-btn-edit-profile:hover{background:#3564C6}
+.vsq-btn-logout-dropdown{background:transparent;color:#EF4444;border:1px solid #FECACA;width:100%;padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.vsq-btn-logout-dropdown:hover{background:#FEF2F2;border-color:#EF4444}
 
 
 .vsq-toast.ok{background:#DDF4E5;color:#1E7A45}
@@ -51,7 +59,7 @@ body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:var(--n
 .page-head p{font-size:22px;font-weight:500;margin-top:14px}
 .ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .searchbar{display:flex;gap:30px;margin:44px 0 22px}
-.search-input{flex:1;display:flex;align-items:center;gap:14px;height:62px;padding:0 24px;background:#FFF;border:1px solid #848484;border-radius:16px}
+.search-input{flex:1;min-width:0;display:flex;align-items:center;gap:14px;height:62px;padding:0 24px;background:#FFF;border:1px solid #848484;border-radius:16px}
 .search-input input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:18px;color:var(--navy)}
 .btn-search{display:flex;align-items:center;justify-content:center;gap:10px;width:160px;height:62px;background:var(--navy);color:#FFF;border:0;border-radius:16px;font:inherit;font-size:18px;cursor:pointer}
 .filters{display:flex;align-items:center;gap:18px;margin-bottom:24px;flex-wrap:wrap}
@@ -73,8 +81,13 @@ body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:var(--n
 .bk-mid .row.price{margin-top:30px}
 .vline{width:1px;background:var(--navy);flex-shrink:0}
 .bk-right{flex:1.1;min-width:0}
-.badge{display:inline-block;background:var(--navy);color:#FFF;font-size:12px;font-weight:500;padding:5px 11px;border-radius:5px;margin:12px 0 10px}
-.desc{font-size:14px;line-height:1.35;text-align:justify}
+.badge{display:inline-flex;align-items:center;background:#E5E7EB;color:#374151;font-size:12px;font-weight:600;line-height:1.2;padding:5px 12px;border-radius:20px;margin:12px 0 10px}
+.badge.success{background:#DCFCE7;color:#166534}
+.badge.warning{background:#FEF3C7;color:#92400E}
+.badge.info{background:#DBEAFE;color:#1D4ED8}
+.badge.danger{background:#FEE2E2;color:#B91C1C}
+.badge.neutral{background:#E5E7EB;color:#374151}
+.desc{font-size:14px;line-height:1.35;text-align:left}
 .acts{display:flex;justify-content:flex-end;gap:22px;margin-top:30px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 24px;border-radius:10px;font:inherit;font-size:16px;font-weight:500;cursor:pointer;text-decoration:none;border:1px solid var(--navy)}
 .btn-o{background:#FFF;color:var(--navy)}.btn-n{background:var(--navy);color:#FFF}
@@ -117,6 +130,24 @@ body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:var(--n
 .help h3{display:flex;align-items:center;justify-content:center;gap:16px;font-size:30px;font-weight:500}
 .help p{font-size:20px;margin:26px 0 32px}
 .help button{width:min(100%,780px);height:80px;border-radius:20px;background:var(--navy);color:#FFF;border:0;font:inherit;font-size:22px;cursor:pointer}
+.badge.wide{display:inline-flex;align-items:center;text-align:left;padding:7px 14px;font-size:14px;margin:16px 0;border-radius:20px}
+.vsq-footer{background:#131B2E;color:#FFF;padding:74px 0 33px;margin-top:64px}
+.vsq-footer-content{max-width:1540px;margin:0 auto;padding:0 48px;display:grid;grid-template-columns:551fr 405fr 488fr;align-items:start}
+.vsq-footer-brand-title{font-size:30px;line-height:28px;font-weight:600;color:#F1F5F9}
+.vsq-footer-brand-sub{font-size:19px;line-height:26px;font-weight:500;color:#DC2626;margin-top:5px}
+.vsq-footer-desc{font-size:17px;line-height:25px;color:#9CA3AF;margin-top:10px}
+.vsq-footer-col h5{font-size:19px;line-height:28px;font-weight:600;color:#F1F5F9;text-transform:uppercase;margin-bottom:39px}
+.vsq-footer-col h5.has-contact{margin-bottom:0}
+.vsq-footer-menu{display:flex;flex-direction:column;gap:23px}
+.vsq-footer-menu a{font-size:19px;line-height:28px;font-weight:600;color:#F1F5F9;text-decoration:none;transition:color .2s}
+.vsq-footer-menu a:hover{color:#DC2626}
+.vsq-footer-contact{display:flex;flex-direction:column;gap:22px;margin-top:33px}
+.vsq-footer-contact-item{display:flex;align-items:center;gap:17px}
+.vsq-footer-icon{width:47px;height:47px;border-radius:10px;background:rgba(220,38,38,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#DC2626}
+.vsq-footer-icon svg{width:22px;height:22px}
+.vsq-footer-contact-item small{display:block;font-size:13px;line-height:18px;font-weight:500;color:#9CA3AF;text-transform:uppercase}
+.vsq-footer-contact-item strong{display:block;font-size:19px;line-height:26px;font-weight:600;color:#F1F5F9}
+.vsq-footer-bottom{max-width:1540px;margin:80px auto 0;padding:0 48px;text-align:center;font-size:15px;color:#9CA3AF}
 @keyframes sh{0%{background-position:-1000px 0}100%{background-position:1000px 0}}
 .sk{background:#E2E8F0 linear-gradient(to right,#E2E8F0 0,#F1F5F9 20%,#E2E8F0 40%) no-repeat;background-size:1000px 100%;animation:sh 1.8s infinite linear;border-radius:24px;height:340px;margin-bottom:40px}
 @media(max-width:1100px){
@@ -132,6 +163,20 @@ body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:var(--n
  .bk{padding:22px 18px}.acts .btn{flex:1}.dcard{padding:24px 18px}.info p{margin-left:0}.info h3{gap:14px}
  .chip{height:44px;font-size:14px}.help h3{font-size:22px}.help p{font-size:16px}
 }
+@media(max-width:1100px){.vsq-footer-content{grid-template-columns:1fr;gap:40px}}
+@media(max-width:768px){
+ .vsq-footer{padding:50px 0 30px;margin-top:46px}
+ .vsq-footer-content{padding:0 24px}
+ .vsq-footer-brand-title{font-size:26px;line-height:32px}
+ .vsq-footer-brand-sub{font-size:16px}
+ .vsq-footer-desc{font-size:14px}
+ .vsq-footer-col h5{font-size:16px;margin-bottom:20px}
+ .vsq-footer-menu{gap:16px}
+ .vsq-footer-menu a{font-size:16px}
+ .vsq-footer-contact{margin-top:20px}
+ .vsq-footer-contact-item strong{font-size:16px}
+ .vsq-footer-bottom{margin-top:40px;font-size:13px;padding:0 24px}
+}
 
 /* TOAST, OFFLINE */
 .vsq-toast{position:fixed;top:124px;left:50%;transform:translate(-50%,-12px);max-width:calc(100% - 32px);background:#FDE2E2;color:#C02626;border-radius:14px;padding:14px 22px;font-size:14px;font-weight:500;z-index:3000;opacity:0;pointer-events:none;transition:.25s;text-align:center}
@@ -143,18 +188,52 @@ body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:var(--n
 #vsqOffline p{margin-top:18px;color:#D4D4D4;font-size:clamp(16px,2.2vw,32px)}
 #vsqOffline button{margin-top:32px;background:#FF2A2A;color:#fff;border:0;border-radius:16px;width:170px;height:56px;font-size:16px;font-family:inherit;cursor:pointer}
 
-@media(max-width:768px){
-  .vsq-header{height:80px;padding:0 16px}
-  .vsq-nav-menu{display:none}
-  .vsq-logo-img{width:96px}
-  .vsq-nav-right{gap:8px}
-  .vsq-profile-box{min-width:0;max-width:64px;padding:0 6px;height:42px;justify-content:center}
-  .vsq-profile-name{display:none}
-  .vsq-btn-logout,.vsq-btn-login-outline,.vsq-btn-register{min-width:0;padding:0 14px;height:42px;font-size:13px;width:auto}
-  .vsq-profile-dropdown{position:fixed;top:85px;right:16px;left:16px;width:auto}
-  .vsq-toast{top:100px}
+html{scrollbar-gutter:stable}
+#navbar,.vsq-header{min-height:94px}
+@media screen and (max-width:1100px){
+ .vsq-nav-menu{gap:4px}
+ .vsq-nav-link{font-size:14px;padding:12px 10px}
+ .vsq-logo{width:140px}
+ .vsq-btn-logout{width:100px;height:44px;font-size:14px}
+ .vsq-profile-box{min-width:130px;height:44px}
+}
+@media screen and (min-width:1101px){
+ .vsq-header{padding-left:max(47px,calc((100% - 1540px) / 2 + 47px))}
+ .vsq-nav-left{gap:17px}
+ .vsq-logo{width:158px}
+ .vsq-nav-menu{gap:17px}
+ .vsq-nav-link{height:53px;padding:9px 19px;border-radius:16px;font-size:15px;font-weight:600;line-height:19px;color:#131B2E;display:flex;align-items:center;justify-content:center}
+ .vsq-nav-link.active{color:#FFF}
+ .vsq-nav-link:nth-child(1){width:100px}
+ .vsq-nav-link:nth-child(2){width:203px}
+ .vsq-nav-link:nth-child(3){width:159px}
+ .vsq-nav-link:nth-child(4){width:181px;color:#111827}
+}
+@media screen and (max-width:768px){
+ #navbar,.vsq-header{min-height:80px}
+ .vsq-header{height:80px;padding:0 16px}
+ .vsq-logo{width:120px}
+ .vsq-nav-menu{display:none}
+ .vsq-nav-right{gap:8px}
+ .vsq-notif-btn{width:40px;height:40px}
+ .vsq-notif-btn img{width:28px;height:28px}
+ .vsq-profile-box{min-width:0;max-width:60px;padding:0 6px;height:40px;justify-content:center;border-radius:8px;border-width:1px}
+ .vsq-profile-name{display:none}
+ .vsq-profile-avatar{width:26px;height:26px;font-size:11px}
+ .vsq-btn-logout{padding:0 12px;height:40px;font-size:12px;border-radius:8px;width:auto}
+ .vsq-profile-dropdown{position:fixed;top:85px;right:16px;left:16px;width:auto}
+ .vsq-toast{top:100px}
 }
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body>
 <header id="navbar"></header>
@@ -182,6 +261,34 @@ body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:var(--n
   <p>Periksa Koneksi Anda Kembali</p>
   <button type="button" id="vsqRetryBtn">Coba Lagi</button>
 </div>
+
+<footer class="vsq-footer">
+  <div class="vsq-footer-content">
+    <div>
+      <div class="vsq-footer-brand-title">Vincent'SQ</div>
+      <div class="vsq-footer-brand-sub">SPORTS ARENA</div>
+      <p class="vsq-footer-desc">Booking lapangan futsal indoor di Cirebon.<br>Pilih jadwal, amankan slot, konfirmasi realtime.</p>
+    </div>
+    <div class="vsq-footer-col">
+      <h5>Menu</h5>
+      <div class="vsq-footer-menu">
+        <a href="index.html">Beranda</a>
+        <a href="lapangan.html">Booking Lapangan</a>
+        <a href="riwayat.html">Riwayat Booking</a>
+        <a href="makanan.html">Makanan &amp; Minuman</a>
+      </div>
+    </div>
+    <div class="vsq-footer-col">
+      <h5 class="has-contact">Hubungi Kami</h5>
+      <div class="vsq-footer-contact">
+        <div class="vsq-footer-contact-item"><div class="vsq-footer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><small>WhatsApp</small><strong>0893-3283-4839</strong></div></div>
+        <div class="vsq-footer-contact-item"><div class="vsq-footer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></svg></div><div><small>Email</small><strong>vincentttt3@gmail.com</strong></div></div>
+        <div class="vsq-footer-contact-item"><div class="vsq-footer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><small>Lokasi</small><strong>Tuparev, Kota Cirebon</strong></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="vsq-footer-bottom">© 2026 Vincent'SQ Arena. All Rights Reserved.</div>
+</footer>
 
 <script>
 const API_BASE = /localhost|127\.0\.0\.1/.test(location.hostname)
@@ -221,50 +328,65 @@ if (!userLogin) { sessionStorage.setItem('vsq_redirect', location.href); locatio
 /* ---------- NAVBAR ---------- */
 function normalizeUser(u) {
   if (!u) return null;
-  const nama = u.nama || u.name || u.nama_lengkap || u.username || 'User';
-  return { nama, email: u.email || '-', whatsapp: u.whatsapp || u.no_wa || u.no_hp || '-', foto_url: u.foto_url || u.foto || u.foto_profil || u.avatar || '', initial: u.initial || nama.charAt(0).toUpperCase() };
+  const nama = String(u.nama || u.name || u.nama_lengkap || u.username || 'User').trim() || 'User';
+  return {
+    nama,
+    email: u.email || '-',
+    whatsapp: u.whatsapp || u.no_wa || u.no_hp || '-',
+    foto_url: u.foto_url || u.foto || u.foto_profil || u.avatar || '',
+    initial: String(u.initial || nama.charAt(0)).toUpperCase()
+  };
 }
 function logoFail(img) {
-  const f = document.createDocumentFragment(), t = document.createElement('span'), s = document.createElement('span');
-  t.className = 'vsq-logo-title'; t.textContent = "Vincent'SQ";
-  s.className = 'vsq-logo-sub'; s.textContent = 'SPORTS ARENA';
-  f.append(t, s); img.replaceWith(f);
+  const wrap = document.createElement('span');
+  wrap.className = 'vsq-logo-fallback';
+  wrap.innerHTML = '<span class="vsq-logo-title">Vincent\'SQ</span><span class="vsq-logo-sub">SPORTS ARENA</span>';
+  img.replaceWith(wrap);
 }
+function avatarHTML(user) {
+  return user.foto_url
+    ? `<img src="${esc(user.foto_url)}" alt="${esc(user.nama)}" data-initial="${esc(user.initial)}" onerror="avatarFallback(this)">`
+    : esc(user.initial);
+}
+function avatarFallback(img) { img.parentNode.textContent = img.dataset.initial || '?'; }
 function renderNavbar(user) {
   const nav = document.getElementById('navbar');
-  const first = user.nama.split(' ')[0];
-  const av = user.foto_url ? `<img src="${user.foto_url}" alt="${user.nama}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.outerHTML='${user.initial}'">` : user.initial;
+  const first = esc(user.nama.split(' ')[0]);
+  const avatar = avatarHTML(user);
+  const rightNavHTML = `
+    <button class="vsq-notif-btn" aria-label="Notifikasi"><img src="assets/images/notifikasi.png" alt="Notifikasi"></button>
+    <div class="vsq-profile-box" id="profileToggle"><span class="vsq-profile-name">Hai ${first}</span><div class="vsq-profile-avatar">${avatar}</div></div>
+    <button class="vsq-btn-logout" onclick="logout()">Logout</button>
+    <div class="vsq-profile-dropdown" id="profileDropdown">
+      <div class="vsq-dd-header"><div class="vsq-dd-avatar">${avatar}</div><div class="vsq-dd-info"><h4>${esc(user.nama)}</h4><div class="vsq-badge-verified"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Terverifikasi</div></div></div>
+      <div class="vsq-dd-body"><div class="vsq-dd-item"><span class="value">${esc(user.email)}</span></div><div class="vsq-dd-item"><span class="value">${esc(user.whatsapp)}</span></div></div>
+      <div class="vsq-dd-divider"></div>
+      <div class="vsq-dd-footer"><a href="profil_user.html" class="vsq-btn-edit-profile">Edit Profil</a><button class="vsq-btn-logout-dropdown" onclick="logout()">Keluar</button></div>
+    </div>`;
   nav.innerHTML = `
   <div class="vsq-header">
     <div class="vsq-nav-left">
       <a href="index.html" class="vsq-logo"><img class="vsq-logo-img" src="assets/images/logo.png" alt="Vincent'SQ Sports Arena" onerror="logoFail(this)"></a>
-      <nav class="vsq-nav-menu">
-        <a href="index.html" class="vsq-nav-link">Beranda</a>
-        <a href="lapangan.html" class="vsq-nav-link">Booking Lapangan</a>
-        <a href="riwayat.html" class="vsq-nav-link active">Riwayat Booking</a>
-        <a href="makanan.html" class="vsq-nav-link">Makanan Minuman</a>
-      </nav>
+      <nav class="vsq-nav-menu"><a href="index.html" class="vsq-nav-link">Beranda</a><a href="lapangan.html" class="vsq-nav-link">Booking Lapangan</a><a href="riwayat.html" class="vsq-nav-link active">Riwayat Booking</a><a href="makanan.html" class="vsq-nav-link">Makanan Minuman</a></nav>
     </div>
-    <div class="vsq-nav-right">
-      <button class="vsq-notif-btn" aria-label="Notifikasi"><img src="assets/images/notifikasi.png" alt="Notifikasi" onerror="this.style.display='none'"></button>
-      <div class="vsq-profile-box" id="profileToggle"><span class="vsq-profile-name">Hai ${first}</span><div class="vsq-profile-avatar">${av}</div></div>
-      <button class="vsq-btn-logout" onclick="logout()">Logout</button>
-      <div class="vsq-profile-dropdown" id="profileDropdown">
-        <div class="vsq-dd-header"><div class="vsq-dd-avatar">${av}</div><div class="vsq-dd-info"><h4>${user.nama}</h4><div class="vsq-badge-verified">✓ Terverifikasi</div></div></div>
-        <div class="vsq-dd-body"><div>${user.email}</div><div>${user.whatsapp}</div></div>
-        <div class="vsq-dd-footer"><a href="profil_user.html" class="vsq-btn-edit-profile">Edit Profil</a><button class="vsq-btn-logout-dropdown" onclick="logout()">Keluar</button></div>
-      </div>
-    </div>
+    <div class="vsq-nav-right">${rightNavHTML}</div>
   </div>`;
-  const pt = document.getElementById('profileToggle'), pd = document.getElementById('profileDropdown');
-  pt.addEventListener('click', e => { e.stopPropagation(); pd.classList.toggle('show'); });
-  document.addEventListener('click', e => { if (!pd.contains(e.target) && !pt.contains(e.target)) pd.classList.remove('show'); });
 }
+function applyNavbarScale() {
+  const width = document.documentElement.clientWidth;
+  document.getElementById('navbar').style.zoom = width > 1100 && width < 1540 ? width / 1540 : 1;
+}
+window.addEventListener('resize', applyNavbarScale);
+document.addEventListener('click', function (e) {
+  const pd = document.getElementById('profileDropdown');
+  if (!pd) return;
+  if (e.target.closest('#profileToggle')) { e.stopPropagation(); pd.classList.toggle('show'); }
+  else if (!pd.contains(e.target)) pd.classList.remove('show');
+});
 function logout() { document.getElementById('logoutModal').style.display = 'flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display = 'none'; }
 async function confirmLogout() {
-  try { await fetch(API_BASE + '/auth/logout.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ type: 'user' }) }); } catch (e) {}
-  localStorage.clear(); location.href = 'login.html';
+  return window.handleLogout();
 }
 
 
@@ -336,9 +458,11 @@ const BOOK = {
   completed: ['Selesai', "Booking telah selesai. Terima kasih telah menggunakan layanan Vincent'SQ Sports Arena."],
   canceled: ['Di Batalkan', 'Booking ini telah dibatalkan. Untuk informasi lebih lanjut, silakan hubungi admin.']
 };
+const BOOK_TONE = { pending: 'warning', confirmed: 'success', ongoing: 'info', completed: 'neutral', canceled: 'danger' };
+const PAY_TONE = { 'Menunggu Verifikasi': 'warning', 'Menunggu Pembayaran': 'warning', 'Hubungi Admin': 'warning', Lunas: 'success', Dikembalikan: 'success', 'Belum Dibayar': 'neutral' };
 function bayar(key, bukti) {
   if (key === 'pending') return bukti ? ['Menunggu Verifikasi', ''] : ['Menunggu Pembayaran', 'Harap melakukan pembayaran dalam jangka waktu yang telah ditentukan.'];
-  if (key === 'canceled') return bukti ? ['Dikembalikan', 'Booking dibatalkan dan dana pelanggan sudah dikembalikan.'] : ['Belum Dibayar', 'Booking dibatalkan dan pembayaran melewati batas waktu yang ditentukan.'];
+  if (key === 'canceled') return bukti ? ['Hubungi Admin', 'Booking dibatalkan. Hubungi admin untuk informasi status pengembalian dana.'] : ['Belum Dibayar', 'Booking dibatalkan dan pembayaran melewati batas waktu yang ditentukan.'];
   if (key === 'confirmed' && !bukti) return ['Menunggu Pembayaran', 'Pembayaran dilakukan secara langsung ditempat, sebelum menggunakan'];
   return ['Lunas', 'Booking sudah dikonfirmasi dan pembayaran diterima.'];
 }
@@ -370,9 +494,9 @@ const card = b => `
   </div>
   <div class="vline"></div>
   <div class="bk-right">
-    <div class="sec1"><h4>Status Booking</h4><span class="badge">${b.bk[0]}</span><p class="desc">${b.bk[1]}</p></div>
+    <div class="sec1"><h4>Status Booking</h4><span class="badge ${BOOK_TONE[b.key] || 'neutral'}">${esc(b.bk[0])}</span><p class="desc">${esc(b.bk[1])}</p></div>
     <div class="hr"></div>
-    <h4>Status Pembayaran</h4><span class="badge">${b.pay[0]}</span><p class="desc">${b.pay[1]}</p>
+    <h4>Status Pembayaran</h4><span class="badge ${PAY_TONE[b.pay[0]] || 'neutral'}">${esc(b.pay[0])}</span><p class="desc">${esc(b.pay[1])}</p>
   </div>
 </div>
 <div class="acts"><a class="btn btn-o" href="riwayat.html?id=${b.id}">${ico('arrow')} Lihat Detail</a>${b.canAct ? `<button class="btn btn-n" data-ubah="${b.id}" type="button">Ubah Jadwal</button><button class="btn btn-r" data-batal="${b.id}" type="button">Batalkan Booking</button>` : ''}</div>
@@ -420,7 +544,7 @@ async function muatList(diam) {
 
 /* ----- tampilan detail ----- */
 function renderDetail(b) {
-  const pill = (t, w) => `<span class="badge wide">${t}</span>`;
+  const pill = (t, tone) => `<span class="badge wide ${tone}">${esc(t)}</span>`;
   app.innerHTML = `
   <div class="page-head">
     <nav class="crumb"><a class="home" href="index.html">${ico('home')}</a>${ico('chev')}<a href="riwayat.html">Riwayat Booking</a>${ico('chev')}<span>Detail Riwayat</span></nav>
@@ -436,9 +560,9 @@ function renderDetail(b) {
         </div>
       </div>
       <div class="dstat">
-        <div><h4 style="font-size:26px;font-weight:500">Status Booking</h4>${pill(b.bk[0])}<p class="desc">${b.bk[1]}</p></div>
+        <div><h4 style="font-size:26px;font-weight:500">Status Booking</h4>${pill(b.bk[0], BOOK_TONE[b.key] || 'neutral')}<p class="desc">${esc(b.bk[1])}</p></div>
         <div class="vline"></div>
-        <div><h4 style="font-size:26px;font-weight:500">Status Pembayaran</h4>${pill(b.pay[0])}<p class="desc">${b.pay[1]}</p></div>
+        <div><h4 style="font-size:26px;font-weight:500">Status Pembayaran</h4>${pill(b.pay[0], PAY_TONE[b.pay[0]] || 'neutral')}<p class="desc">${esc(b.pay[1])}</p></div>
       </div>
     </section>
     <aside class="dcard sum">
@@ -502,6 +626,7 @@ $('cancelYes').addEventListener('click', async () => {
 const detailId = parseInt(new URLSearchParams(location.search).get('id'), 10) || 0;
 if (userLogin) {
   renderNavbar(normalizeUser(userLogin));
+  applyNavbarScale();
   $('cancelIcon').innerHTML = ico('cx');
   if (detailId) { muatDetail(detailId); }
   else {

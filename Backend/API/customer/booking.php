@@ -67,6 +67,8 @@ if ($method === 'POST') {
     $jam_mulai_db = minutesToTime($start_min);
     $jam_selesai  = minutesToTime($end_min);
 
+    expireUnpaidBookings($conn);
+
     // ===== UPLOAD BUKTI (opsional) — divalidasi SEBELUM data disimpan =====
     $bukti_filename = null;
     $uploaded_at    = null;
@@ -157,6 +159,7 @@ if ($method === 'POST') {
 // GET: Riwayat Booking User
 // ============================================================
 elseif ($method === 'GET') {
+    expireUnpaidBookings($conn);
     $status = $_GET['status'] ?? 'all';
     $limit  = isset($_GET['limit']) ? max(1, min(50, (int)$_GET['limit'])) : 20;
     $page   = isset($_GET['page'])  ? max(1, (int)$_GET['page']) : 1;

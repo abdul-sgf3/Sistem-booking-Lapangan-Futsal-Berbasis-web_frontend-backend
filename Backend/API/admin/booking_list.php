@@ -9,6 +9,7 @@ require_once '../config.php';
 
 requireMethod('GET');
 requireAdminLogin();
+expireUnpaidBookings($conn);
 
 $status = $_GET['status'] ?? 'all';
 if ($status !== 'all' && !in_array($status, ['pending', 'confirmed', 'completed', 'canceled'], true)) {

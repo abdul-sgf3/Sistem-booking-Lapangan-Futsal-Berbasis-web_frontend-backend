@@ -18,6 +18,15 @@ a.b img{flex:none}
 .note{margin-top:36px;display:flex;align-items:center;gap:10px;font-size:11px;color:#7d818a}
 @media(max-width:520px){.card{padding:48px 24px}h1{font-size:20px;white-space:normal}}
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body>
 <div class="card">

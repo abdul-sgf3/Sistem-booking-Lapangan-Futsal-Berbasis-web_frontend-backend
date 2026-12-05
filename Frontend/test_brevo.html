@@ -11,6 +11,15 @@
         button:hover { background: #3564C6; }
         pre { background: #222; color: #0f0; padding: 15px; border-radius: 4px; overflow-x: auto; font-size: 13px; }
     </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body>
 

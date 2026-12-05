@@ -82,13 +82,14 @@ if (!function_exists('handleImageUpload')) {
 }
 
 if (!function_exists('handleDocumentUpload')) {
-    /** Upload dokumen (JPG, PNG, PDF) */
+    /** Upload bukti pembayaran (JPG, PNG, WEBP, PDF) */
     function handleDocumentUpload($file, $upload_dir, $prefix = 'doc', $max_size = 5242880) {
         return saveUploadedFile($file, $upload_dir, $prefix, $max_size, [
             'image/jpeg'      => 'jpg',
             'image/png'       => 'png',
+            'image/webp'      => 'webp',
             'application/pdf' => 'pdf',
-        ], 'Format harus JPG, PNG, atau PDF');
+        ], 'Format harus JPG, PNG, WEBP, atau PDF');
     }
 }
 

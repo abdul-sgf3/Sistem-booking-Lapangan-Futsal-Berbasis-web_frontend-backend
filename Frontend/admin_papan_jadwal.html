@@ -9,6 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin-operations.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body class="admin-app" data-admin-page="schedule">
   <div class="admin-shell">

@@ -263,6 +263,15 @@ body { background-color: var(--vsq-bg); font-family: 'Plus Jakarta Sans', sans-s
 }
 html { scrollbar-gutter: stable; }
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body>
 
@@ -356,7 +365,7 @@ html { scrollbar-gutter: stable; }
           </svg>
           <div class="upload-label" id="uploadLabel">Klik Untuk Upload Bukti</div>
         </div>
-        <input type="file" id="fileBukti" accept="image/jpeg,image/png,image/webp" hidden>
+        <input type="file" id="fileBukti" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
         <div class="error-msg" id="err-upload" role="alert"><span class="error-icon">!</span> <span id="errUploadText">Harap upload bukti pembayaran!</span></div>
       </div>
 
@@ -537,17 +546,15 @@ async function updateNavbar() {
 function logout() { document.getElementById('logoutModal').classList.add('show'); }
 function closeLogoutModal() { document.getElementById('logoutModal').classList.remove('show'); }
 async function confirmLogout() {
-  try { await fetch(API_BASE + '/auth/logout.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ type: 'user' }) }); } catch (e) {}
-  localStorage.clear();
   lastNavSignature = null;
-  window.location.href = 'login.html';
+  return window.handleLogout();
 }
 document.getElementById('logoutModal').addEventListener('click', function (e) { if (e.target === this) closeLogoutModal(); });
 
 /* ---------- HALAMAN PEMBAYARAN ---------- */
-const PAKAI_DATA_DUMMY = true;   // ubah ke false di production
 const MAX_MB = 5;
-const ENDPOINT_BUKTI = API_BASE + '/booking/upload_bukti.php';
+const ENDPOINT_BUKTI = API_BASE + '/customer/upload_bukti.php';
+const ENDPOINT_DETAIL = API_BASE + '/customer/booking_detail.php';
 const HALAMAN_FORM = 'booking_lapangan.html';
 const NO_REKENING = '1342665181';
 const SKELETON_MS = 1000;
@@ -560,17 +567,43 @@ document.addEventListener('DOMContentLoaded', function () {
   const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   const $ = id => document.getElementById(id);
 
-  setTimeout(() => {
+  setTimeout(async () => {
     let b = null;
     try { b = JSON.parse(localStorage.getItem('temp_booking')); } catch (e) {}
-    if (!b) {
-      if (!PAKAI_DATA_DUMMY) { window.location.replace('lapangan.html'); return; }
-      b = { lapangan_id: '1', nama: 'Mifa Miftahul', tanggal: '05, November 2026', jam: ['08:00 - 09:00'], total: 100000, lapangan: 'Lapangan Futsal 1' };
+    if (!b || !b.booking_id) {
+      window.location.replace('lapangan.html');
+      return;
     }
-    if (!b.expires_at) {
-      b.expires_at = Date.now() + 24 * 3600 * 1000;
-      localStorage.setItem('temp_booking', JSON.stringify(b));
+
+    let booking;
+    try {
+      const response = await fetch(`${ENDPOINT_DETAIL}?id=${encodeURIComponent(b.booking_id)}`, {
+        credentials: 'include',
+        headers: { Accept: 'application/json' }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.status === 'error' || !result.data) {
+        throw new Error(result.message || 'Data booking tidak dapat dimuat.');
+      }
+      booking = result.data;
+    } catch (error) {
+      $('skeleton-container').style.display = 'none';
+      showPaymentError(error.message || 'Gagal memuat data booking. Silakan coba lagi.');
+      return;
     }
+    if (booking.status !== 'pending') {
+      window.location.replace('riwayat.html?id=' + encodeURIComponent(b.booking_id));
+      return;
+    }
+    b.total = Number(booking.total_harga);
+    b.tanggal_iso = booking.tanggal;
+    b.jam_mulai = String(booking.jam_mulai).slice(0, 5);
+    b.jam_selesai = String(booking.jam_selesai).slice(0, 5);
+    b.lapangan = booking.nama_lapangan;
+    b.lapangan_id = booking.id_lapangan;
+    b.bukti_terkirim = !!booking.bukti_pembayaran;
+    b.expires_at = Date.now() + Number(booking.payment_expires_in || 0) * 1000;
+    localStorage.setItem('temp_booking', JSON.stringify(b));
 
     /* ----- isi data ----- */
     const jamArr = Array.isArray(b.jam) ? b.jam : [b.jam];
@@ -580,29 +613,40 @@ document.addEventListener('DOMContentLoaded', function () {
 
     $('displayTotalHarga').textContent = 'Rp' + (Number(b.total) || 0).toLocaleString('id-ID');
     $('noRekening').textContent = NO_REKENING;
-    $('dataNama').textContent = b.nama;
-    $('dataTanggal').textContent = b.tanggal;
+    const user = getCachedUser();
+    $('dataNama').textContent = b.nama || (user && user.nama) || '-';
+    $('dataTanggal').textContent = new Date(`${booking.tanggal}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
     $('dataWaktu').textContent = (b.jam_mulai && b.jam_selesai)
       ? `${b.jam_mulai}–${b.jam_selesai}`
       : jamArr.map(j => String(j).replace(/\s*-\s*/g, '–')).join(', ');
     $('dataLapangan').textContent = b.lapangan || 'Lapangan Futsal 1';
 
     const due = new Date(b.expires_at);
-    $('dueDateText').textContent = `Jatuh tempo, ${due.getDate()} ${bulan[due.getMonth()]} ${due.getFullYear()}, ${pad(due.getHours())}:${pad(due.getMinutes())}`;
+    let submittedOk = !!booking.bukti_pembayaran;
+    $('dueDateText').textContent = submittedOk
+      ? 'Bukti pembayaran telah dikirim'
+      : `Jatuh tempo, ${due.getDate()} ${bulan[due.getMonth()]} ${due.getFullYear()}, ${pad(due.getHours())}:${pad(due.getMinutes())}`;
 
     /* ----- timer ----- */
     let expired = false;
+    let iv;
     const timerEl = $('countdownTimer');
     function tick() {
+      if (submittedOk) {
+        timerEl.textContent = '--:--:--';
+        $('statusText').textContent = 'Menunggu Verifikasi';
+        return;
+      }
       const sisa = Math.max(0, Math.floor((b.expires_at - Date.now()) / 1000));
       timerEl.textContent = `${pad(Math.floor(sisa / 3600))}:${pad(Math.floor((sisa % 3600) / 60))}:${pad(sisa % 60)}`;
       if (sisa <= 0 && !expired) {
         expired = true;
         $('statusText').textContent = 'Sesi Pembayaran Berakhir';
+        $('btnSubmit').disabled = true;
         clearInterval(iv);
       }
     }
-    const iv = setInterval(tick, 1000);
+    if (!submittedOk) iv = setInterval(tick, 1000);
     tick();
 
     /* ----- toast ----- */
@@ -626,7 +670,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let file = null;
     let triedSubmit = false;
     let uploadError = '';
-    let submittedOk = !!b.bukti_terkirim;
     const box = $('uploadBox'), input = $('fileBukti');
     const LABEL_DEFAULT = 'Klik Untuk Upload Bukti';
 
@@ -640,12 +683,14 @@ document.addEventListener('DOMContentLoaded', function () {
       if (old) { URL.revokeObjectURL(old.src); old.remove(); }
       const icon = $('uploadIcon'), label = $('uploadLabel');
       if (file) {
-        icon.style.display = 'none';
-        const img = document.createElement('img');
-        img.className = 'preview';
-        img.alt = 'Pratinjau bukti pembayaran';
-        img.src = URL.createObjectURL(file);
-        box.insertBefore(img, label);
+        if (file.type !== 'application/pdf') {
+          icon.style.display = 'none';
+          const img = document.createElement('img');
+          img.className = 'preview';
+          img.alt = 'Pratinjau bukti pembayaran';
+          img.src = URL.createObjectURL(file);
+          box.insertBefore(img, label);
+        } else icon.style.display = '';
         label.textContent = file.name;
         label.classList.add('small');
       } else {
@@ -661,7 +706,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const f = input.files[0];
       uploadError = '';
       if (f) {
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) { uploadError = 'Format harus JPG, PNG, atau WEBP!'; file = null; }
+        if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(f.type)) { uploadError = 'Format harus JPG, PNG, WEBP, atau PDF!'; file = null; }
         else if (f.size > MAX_MB * 1024 * 1024) { uploadError = `Ukuran file maksimal ${MAX_MB} MB!`; file = null; }
         else file = f;
       }
@@ -688,22 +733,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
       btn.disabled = true;
       try {
-        if (!PAKAI_DATA_DUMMY) {
-          const fd = new FormData();
-          fd.append('booking_id', b.booking_id || '');
-          fd.append('bukti', file);
-          const res = await fetch(ENDPOINT_BUKTI, { method: 'POST', credentials: 'include', body: fd });
-          const json = await res.json().catch(() => ({}));
-          if (!res.ok || json.success === false) throw new Error(json.message || 'Gagal mengunggah bukti pembayaran.');
-        } else {
-          await new Promise(r => setTimeout(r, 600));
-        }
+        const fd = new FormData();
+        fd.append('booking_id', b.booking_id);
+        fd.append('bukti', file);
+        const res = await fetch(ENDPOINT_BUKTI, { method: 'POST', credentials: 'include', body: fd });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.status === 'error') throw new Error(json.message || 'Gagal mengunggah bukti pembayaran.');
         submittedOk = true;
         b.bukti_terkirim = true;
         localStorage.setItem('temp_booking', JSON.stringify(b));
+        $('statusText').textContent = 'Menunggu Verifikasi';
+        clearInterval(iv);
         showToast('Pembookingan Berhasil Terkirim, Tunggu Admin untuk mengkonfirmasi!', 'ok');
       } catch (e) {
-        btn.disabled = false;
+        btn.disabled = expired;
         if (!VSQNet.handleError(e)) showToast(e.message || 'Terjadi kesalahan. Silakan coba lagi.', 'err');
       }
     });
@@ -720,6 +763,12 @@ document.addEventListener('DOMContentLoaded', function () {
       showToast('Pembookingan anda berhasil terkirim, segera melakukan pembayaran dalam jangka waktu yang sudah di tentukan!', 'ok', { noScroll: true, hideAfter: 6000 });
     }
   }, SKELETON_MS);
+
+  function showPaymentError(message) {
+    const card = document.getElementById('mainCard');
+    card.classList.remove('hidden-loading');
+    card.textContent = message;
+  }
 });
 </script>
 </body>

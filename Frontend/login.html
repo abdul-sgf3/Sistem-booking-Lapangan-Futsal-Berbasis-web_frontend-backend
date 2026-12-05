@@ -126,6 +126,15 @@
             .network-btn { padding:12px 32px; font-size:14px; }
         }
     </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body>
     <div class="vsq-login-wrapper">
@@ -412,6 +421,10 @@ function nextSrc(img){var l=(img.dataset.srcs||"").split(",").filter(Boolean);va
                 localStorage.setItem('user_id', u.user_id);
                 localStorage.setItem('nama', u.nama || 'User');
                 localStorage.setItem('user_email', u.email || '');
+                if (typeof gtag === 'function') {
+                    gtag('config', 'G-XXXXXXXXXX', { user_id: String(u.user_id), send_page_view: false });
+                    gtag('set', 'user_properties', { login_status: 'logged_in' });
+                }
 
                 let redirectUrl = loggedInAfterReset || u.need_profile
                     ? 'index.html'

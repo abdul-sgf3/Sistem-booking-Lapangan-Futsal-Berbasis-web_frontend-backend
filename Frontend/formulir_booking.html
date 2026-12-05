@@ -192,6 +192,15 @@ body{background:#F6F7FB;font-family:'Plus Jakarta Sans',sans-serif;color:#000;ov
   .vsq-toast{top:100px}
 }
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body>
 
@@ -397,8 +406,7 @@ function renderNavbar(user) {
 function logout() { document.getElementById('logoutModal').style.display = 'flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display = 'none'; }
 async function confirmLogout() {
-  try { await fetch(API_BASE + '/auth/logout.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ type: 'user' }) }); } catch (e) {}
-  localStorage.clear(); location.href = 'login.html';
+  return window.handleLogout();
 }
 
 /* ---------- GAMBAR GAGAL MUAT ---------- */

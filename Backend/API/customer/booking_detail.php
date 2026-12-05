@@ -12,6 +12,7 @@ if (!isset($_SESSION['user_id'])) {
     sendError('Anda belum login', 401);
 }
 
+expireUnpaidBookings($conn);
 $id_user = $_SESSION['user_id'];
 $id = (int)($_GET['id'] ?? 0);
 
@@ -21,7 +22,8 @@ if ($id <= 0) {
 
 $stmt = mysqli_prepare($conn,
     "SELECT 
-        b.*, 
+        b.*,
+        GREATEST(0, TIMESTAMPDIFF(SECOND, NOW(), DATE_ADD(b.created_at, INTERVAL 24 HOUR))) AS payment_expires_in,
         l.nama_lapangan, l.foto AS foto_lapangan, l.lokasi, l.deskripsi AS deskripsi_lapangan
      FROM booking b 
      JOIN lapangan l ON b.id_lapangan = l.id 

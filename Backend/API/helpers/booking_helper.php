@@ -20,6 +20,26 @@ if (!function_exists('minutesToTime')) {
     }
 }
 
+if (!function_exists('expireUnpaidBookings')) {
+    function expireUnpaidBookings($conn) {
+        mysqli_query($conn,
+            "UPDATE booking
+                SET status = 'canceled', canceled_at = NOW()
+              WHERE status = 'pending'
+                AND bukti_pembayaran IS NULL
+                AND created_at <= DATE_SUB(NOW(), INTERVAL 24 HOUR)");
+
+        mysqli_query($conn,
+            "DELETE FROM jadwal
+              WHERE booking_id IN (
+                  SELECT id FROM booking
+                   WHERE status = 'canceled'
+                     AND bukti_pembayaran IS NULL
+                     AND created_at <= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+              )");
+    }
+}
+
 if (!function_exists('findBookingConflicts')) {
     /**
      * Cari booking / blok jadwal yang bentrok.

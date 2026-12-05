@@ -51,6 +51,5 @@ function renderFooter() {
 }
 
 function logout() {
-    localStorage.clear();
-    window.location.href = 'login.html';
+    return window.handleLogout();
 }

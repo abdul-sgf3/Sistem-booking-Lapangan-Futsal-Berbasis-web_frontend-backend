@@ -3,6 +3,7 @@ require_once '../config.php';
 requireMethod('GET');
 
 requireAdminLogin();
+expireUnpaidBookings($conn);
 
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) sendError('ID booking tidak valid', 400);

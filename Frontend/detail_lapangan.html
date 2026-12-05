@@ -260,6 +260,15 @@ html { scrollbar-gutter: stable; }
   .vsq-btn-register { width:128px; height:53px; border-radius:16px; font-size:17px; font-weight:600; }
 }
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  const gaUserId = localStorage.getItem('user_id');
+  gtag('config', 'G-XXXXXXXXXX', { user_id: gaUserId || null, user_properties: { login_status: gaUserId ? 'logged_in' : 'anonymous' } });
+</script>
+<script src="js/mvp.js" defer></script>
 </head>
 <body>
 
@@ -575,8 +584,7 @@ renderNavbar(normalizeUser(getCachedUser()));
 function logout() { document.getElementById('logoutModal').classList.add('show'); }
     function closeLogoutModal() { document.getElementById('logoutModal').classList.remove('show'); }
     async function confirmLogout() {
-        try { await fetch(API_BASE + '/auth/logout.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ type: 'user' }) }); } catch (error) {}
-        localStorage.clear(); window.location.href = 'login.html';
+        return window.handleLogout();
     }
     document.getElementById('logoutModal').addEventListener('click', function(e) { if (e.target === this) closeLogoutModal(); });
 

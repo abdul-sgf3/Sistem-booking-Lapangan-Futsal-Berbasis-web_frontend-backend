@@ -27,6 +27,7 @@ if ($end_min > 24 * 60) sendError('Durasi melewati tengah malam', 400);
 $mulai   = minutesToTime($start_min);
 $selesai = minutesToTime($end_min);
 
+expireUnpaidBookings($conn);
 $bentrok  = findBookingConflicts($conn, $id_lapangan, $tanggal, $mulai, $selesai);
 $tersedia = count($bentrok) === 0;
 

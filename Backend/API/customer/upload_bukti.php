@@ -14,6 +14,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 $id_user = (int)$_SESSION['user_id'];
 
+expireUnpaidBookings($conn);
 $booking_id = getRequestId($_POST, ['booking_id', 'id']);
 if ($booking_id <= 0) {
     sendError('ID booking tidak valid', 400);
@@ -26,8 +27,8 @@ mysqli_stmt_execute($stmt);
 $booking = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
 if (!$booking) sendError('Booking tidak ditemukan', 404);
-if (in_array($booking['status'], ['canceled', 'completed'], true)) {
-    sendError('Booking yang sudah selesai/dibatalkan tidak bisa upload bukti', 400);
+if ($booking['status'] !== 'pending') {
+    sendError('Bukti pembayaran hanya dapat diunggah untuk booking yang menunggu pembayaran', 400);
 }
 
 if (!isset($_FILES['bukti']) || $_FILES['bukti']['error'] === UPLOAD_ERR_NO_FILE) {

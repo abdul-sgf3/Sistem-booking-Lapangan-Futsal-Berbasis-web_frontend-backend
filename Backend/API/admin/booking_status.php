@@ -10,6 +10,7 @@ require_once '../config.php';
 
 requireMethod('POST');
 requireAdminLogin();
+expireUnpaidBookings($conn);
 
 $input  = getJsonInput();
 $id     = getRequestId($input, ['id', 'booking_id']);
@@ -48,6 +49,13 @@ mysqli_stmt_execute($stmt);
 $booking = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
 if (!$booking) sendError('Booking tidak ditemukan', 404);
+if (
+    ($booking['status'] === 'pending' && !in_array($status, ['confirmed', 'canceled'], true))
+    || ($booking['status'] === 'confirmed' && !in_array($status, ['completed', 'canceled'], true))
+    || in_array($booking['status'], ['completed', 'canceled'], true)
+) {
+    sendError('Perubahan status booking tidak diizinkan', 400);
+}
 
 mysqli_begin_transaction($conn);
 try {

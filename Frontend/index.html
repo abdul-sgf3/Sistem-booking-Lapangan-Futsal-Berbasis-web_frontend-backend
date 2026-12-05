@@ -757,7 +757,6 @@ function toggleFaq(element) { const isActive = element.classList.contains('activ
 
 /* USER */
 const USER_KEYS = ['vsq_user', 'user', 'userData', 'user_data', 'currentUser'];
-function getCachedUser() { for (const key of USER_KEYS) { try { const raw = localStorage.getItem(key); if (!raw) continue; const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object') return parsed; } catch (e) {} } return null; }
 function logoFallback(img) { const wrap = document.createElement('span'); wrap.className = 'vsq-logo-fallback'; wrap.innerHTML = '<span class="vsq-logo-title">Vincent\'SQ</span><span class="vsq-logo-sub">SPORTS ARENA</span>'; img.replaceWith(wrap); }
 
 function esc(s) {
@@ -827,24 +826,28 @@ document.addEventListener('click', function (e) {
 });
 
 async function updateNavbar() {
-    renderNavbar(normalizeUser(getCachedUser()));
+    renderNavbar(null);
     try {
         if (!navigator.onLine || isSlowNetwork()) return;
         const response = await fetchWithTimeout(API_BASE + '/auth/check.php', { credentials: 'include', headers: { 'Accept': 'application/json' }, timeout: FETCH_TIMEOUT_MS });
         const result = await response.json();
-        const loggedIn = (result.data && result.data.logged_in !== undefined) ? result.data.logged_in : result.logged_in;
-        const serverUser = (result.data && result.data.user) || result.user;
-        if (loggedIn && serverUser) {
+        const serverUser = result.data && result.data.user;
+        if (response.ok && result.status === 'success' && result.data.logged_in === true && serverUser) {
             localStorage.setItem('vsq_user', JSON.stringify(serverUser));
+            localStorage.setItem('user_id', String(serverUser.id));
+            localStorage.setItem('nama', serverUser.nama || 'User');
+            localStorage.setItem('user_email', serverUser.email || '');
             renderNavbar(normalizeUser(serverUser));
-        } else if (loggedIn === false) {
+        } else {
             USER_KEYS.forEach(k => localStorage.removeItem(k));
+            ['user_id', 'nama', 'user_email'].forEach(k => localStorage.removeItem(k));
             renderNavbar(null);
         }
-    } catch (error) { console.log('Catatan: Menggunakan data sesi lokal.'); }
+    } catch (error) {
+        renderNavbar(null);
+        console.error('Gagal memverifikasi sesi; navbar menampilkan status anonim.', error);
+    }
 }
-
-renderNavbar(normalizeUser(getCachedUser()));
 
 // Tombol back: jangan pakai halaman dari cache (bfcache), ambil status login terbaru dari server
 window.addEventListener('pageshow', function (e) {

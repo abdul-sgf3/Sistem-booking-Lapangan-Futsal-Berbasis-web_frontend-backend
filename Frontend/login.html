@@ -246,6 +246,31 @@ async function apiPost(path, body, timeoutMs) {
              message: json.message || '', data: json.data || {}, networkError: false, timeout: false };
 }
 
+async function verifyLoginSession(userId) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(API_BASE + '/auth/check.php', {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'include',
+            cache: 'no-store',
+            headers: { 'Accept': 'application/json' },
+            signal: controller.signal
+        });
+        const result = await response.json();
+        const user = result.data && result.data.user;
+        return response.ok && result.status === 'success' &&
+            result.data.logged_in === true && user &&
+            String(user.id) === String(userId);
+    } catch (error) {
+        console.error('Gagal memverifikasi sesi login:', error);
+        return false;
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
 // Pesan error umum untuk kegagalan koneksi
 function netMsg(r) {
     if (r.timeout) return 'Server terlalu lama merespons. Silakan coba lagi.';
@@ -413,6 +438,14 @@ function nextSrc(img){var l=(img.dataset.srcs||"").split(",").filter(Boolean);va
                 showAuthError('Server terlalu lama merespons.', 'Silakan coba login kembali.');
             } else if (r.ok) {
                 const u = r.data;
+                if (!(await verifyLoginSession(u.user_id))) {
+                    showAuthError('Sesi login tidak dapat diverifikasi.', 'Periksa koneksi lalu coba login kembali.');
+                    resetCaptcha();
+                    isSubmitting = false;
+                    btnSubmit.disabled = false;
+                    btnSubmit.textContent = 'Masuk';
+                    return;
+                }
                 const postResetEmail = sessionStorage.getItem('post_reset_login_email') || '';
                 const loggedInAfterReset = u.role !== 'admin' &&
                     postResetEmail.toLowerCase() === String(u.email || emailInput.value).trim().toLowerCase();

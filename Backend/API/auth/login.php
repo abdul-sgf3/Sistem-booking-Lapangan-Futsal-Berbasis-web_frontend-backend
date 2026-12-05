@@ -82,6 +82,8 @@ $stmt = mysqli_prepare($conn, "UPDATE users SET last_login = NOW() WHERE id = ?"
 mysqli_stmt_bind_param($stmt, "i", $user['id']);
 mysqli_stmt_execute($stmt);
 
+session_write_close();
+
 // ===== RESPONSE =====
 sendResponse([
     'user_id'         => (int)$user['id'],

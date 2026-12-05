@@ -106,6 +106,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 // ============================================
 if (session_status() === PHP_SESSION_NONE) {
     $https = isHttps();
+    ini_set('session.cookie_secure', $https ? '1' : '0');
+    ini_set('session.cookie_samesite', $https ? 'None' : 'Lax');
     ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 7));
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params([

@@ -23,7 +23,7 @@
             console.error('Logout API gagal; melanjutkan logout lokal.', error);
         } finally {
             if (typeof window.gtag === 'function') {
-                window.gtag('config', 'G-XXXXXXXXXX', { user_id: null, send_page_view: false });
+                window.gtag('config', 'G-81JS1FC1W7', { user_id: null, send_page_view: false });
                 window.gtag('set', 'user_properties', { login_status: 'anonymous' });
             }
             localStorage.clear();
